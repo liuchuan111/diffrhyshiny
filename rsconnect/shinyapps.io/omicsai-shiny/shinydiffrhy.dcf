@@ -1,0 +1,10 @@
+name: shinydiffrhy
+title:
+username: omicsai-shiny
+account: omicsai-shiny
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16360912
+bundleId: 11382140
+url: https://omicsai-shiny.shinyapps.io/shinydiffrhy/
+version: 1
