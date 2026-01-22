@@ -2225,7 +2225,8 @@ server <- function(input, output) {
     # =======处理DODR结果========
     if (isTRUE(rv$run_status$DODR) && !is.null(rv$results$DODR)) {
       dodr_data <- rv$results$DODR
-      gene_row <- dodr_data[rownames(dodr_data) == gene, , drop = FALSE]
+      gene_row <- dodr_data[dodr_data$gene_id == gene, , drop = FALSE]
+      # gene_row <- dodr_data[rownames(dodr_data) == gene, , drop = FALSE]
       
       if (nrow(gene_row) > 0 && "meta.p.val" %in% names(gene_row)) {
         meta_pval <- gene_row$meta.p.val[1]
@@ -2237,11 +2238,10 @@ server <- function(input, output) {
         
         hypothesis_test_list[["DODR"]] <- data.frame(
           Method = "DODR",
-          p.diff = p_value_display,
           p.diff_amp = "NA",
           p.diff_phase = "NA",
           p.diff_mesor = "NA",
-          p.diff_overall = "NA",
+          p.diff_overall = p_value_display,
           p.diff_fit = "NA",
           stringsAsFactors = FALSE
         )
@@ -2251,24 +2251,22 @@ server <- function(input, output) {
     # =======处理LimoRhyde结果======
     if (isTRUE(rv$run_status$LimoRhyde) && !is.null(rv$results$LimoRhyde)) {
       limorhyde_data <- rv$results$LimoRhyde
-      gene_col <- names(limorhyde_data)[1]
-      gene_row <- limorhyde_data[limorhyde_data[[gene_col]] == gene, , drop = FALSE]#geneid在第一列
+      gene_row <- limorhyde_data[limorhyde_data$gene_id == gene, ,drop = FALSE] #geneid在第一列
       
-      if (nrow(gene_row) > 0 && "p.value" %in% names(gene_row)) {
-        p_value <- gene_row$p.value[1]
-        p_value_display <- if (p_value < 0.001) {
-          format(p_value, scientific = TRUE, digits = 3)
+      if (nrow(gene_row) > 0 && "p.overall_diff" %in% names(gene_row)) {
+        p.overall_diff <- gene_row$p.overall_diff[1]
+        p_value_display <- if (p.overall_diff < 0.001) {
+          format(p.overall_diff, scientific = TRUE, digits = 3)
         } else {
-          sprintf("%.4f", p_value)
+          sprintf("%.4f", p.overall_diff)
         }
         
         hypothesis_test_list[["LimoRhyde"]] <- data.frame(
           Method = "LimoRhyde",
-          p.diff = p_value_display,
           p.diff_amp = "NA",
           p.diff_phase = "NA",
           p.diff_mesor = "NA",
-          p.diff_overall = "NA",
+          p.diff_overall = p_value_display,
           p.diff_fit = "NA",
           stringsAsFactors = FALSE
         )
@@ -2278,8 +2276,8 @@ server <- function(input, output) {
     # =======处理circacompare结果=======
     if (isTRUE(rv$run_status$circacompare) && !is.null(rv$results$circacompare)) {
       circacompare_data <- rv$results$circacompare
-      gene_row <- circacompare_data[rownames(circacompare_data) == gene, , drop = FALSE] #geneid在行名
-      
+      gene_row <- circacompare_data[circacompare_data$gene_id == gene, ,drop = FALSE] #geneid在第一列
+
       if (nrow(gene_row) > 0) {
         # 提取三个p值指标
         p_amp <- if ("p.value_diff_amp" %in% names(gene_row)) {
@@ -2323,7 +2321,6 @@ server <- function(input, output) {
         
         hypothesis_test_list[["circacompare"]] <- data.frame(
           Method = "circacompare",
-          p.diff = "NA",
           p.diff_amp = p_amp,
           p.diff_phase = p_phase,
           p.diff_mesor = p_mesor,
@@ -2336,8 +2333,7 @@ server <- function(input, output) {
     # =======处理diffCircadian结果========
     if (isTRUE(rv$run_status$diffcircadian) && !is.null(rv$results$diffcircadian)) {
       diffcircadian_data <- rv$results$diffcircadian
-      gene_col <- names(diffcircadian_data)[1]
-      gene_row <- diffcircadian_data[diffcircadian_data[[gene_col]] == gene, , drop = FALSE]#geneid在第一列
+      gene_row <- diffcircadian_data[diffcircadian_data$gene_id == gene, ,drop = FALSE]
       
       if (nrow(gene_row) > 0) {
         # 提取各个p值指标
@@ -2395,7 +2391,6 @@ server <- function(input, output) {
         
         hypothesis_test_list[["diffcircadian"]] <- data.frame(
           Method = "diffCircadian",
-          p.diff = "NA",
           p.diff_amp = p_amp,
           p.diff_phase = p_phase,
           p.diff_mesor = p_mesor,
@@ -2412,8 +2407,7 @@ server <- function(input, output) {
       DiffcircaPipeline_data <- rv$results$DiffcircaPipeline$full_merged
       # 检查数据框是否存在且不为空
       if (!is.null(DiffcircaPipeline_data) && nrow(DiffcircaPipeline_data) > 0) {
-        gene_col <- names(DiffcircaPipeline_data)[1]# geneid在第一列
-        gene_row <- DiffcircaPipeline_data[DiffcircaPipeline_data[[gene_col]] == gene, , drop = FALSE]
+        gene_row <- DiffcircaPipeline_data[DiffcircaPipeline_data$gene_id == gene, ,drop = FALSE]
         
         if (nrow(gene_row) > 0) {
           # 提取各个p值指标
@@ -2484,7 +2478,6 @@ server <- function(input, output) {
           
           hypothesis_test_list[["DiffcircaPipeline"]] <- data.frame(
             Method = "DiffcircaPipeline",
-            p.diff = "NA",
             p.diff_amp = p_amp,
             p.diff_phase = p_phase,
             p.diff_mesor = p_mesor,
@@ -2543,8 +2536,7 @@ server <- function(input, output) {
     # ========处理compareRhythms结果======
     if (isTRUE(rv$run_status$compareRhythms) && !is.null(rv$results$compareRhythms)) {
       compareRhythms_data <- rv$results$compareRhythms$results
-      gene_col <- names(compareRhythms_data)[1]
-      gene_row <- compareRhythms_data[compareRhythms_data[[gene_col]] == gene, , drop = FALSE]
+      gene_row <- compareRhythms_data[compareRhythms_data$gene_id == gene, , drop = FALSE]
       
       if (nrow(gene_row) > 0) {
         # 提取category和weights
@@ -2576,7 +2568,7 @@ server <- function(input, output) {
     # ========处理dryR结果======
     if (isTRUE(rv$run_status$dryR) && !is.null(rv$results$dryR)) {
       dryR_data <- rv$results$dryR$results
-      gene_row <- dryR_data[rownames(dryR_data) == gene, , drop = FALSE]
+      gene_row <- dryR_data[dryR_data$gene_id == gene, , drop = FALSE]
       
       if (nrow(gene_row) > 0) {
         # 提取chosen_model和chosen_model_BICW
@@ -2792,7 +2784,7 @@ server <- function(input, output) {
       req(dodr_res())
       # 尝试写入文件，如果出错则显示错误
       tryCatch({
-        write.csv(dodr_res(), file, row.names = TRUE)
+        write.csv(dodr_res(), file, row.names = FALSE)
       }, error = function(e) {
         # 可以在这里添加错误处理，例如显示一个通知
         stop("Failed to write CSV file: ", e$message)
@@ -2865,7 +2857,7 @@ server <- function(input, output) {
     content = function(file) {
       req(circacompare_res())
       tryCatch({
-        write.csv(circacompare_res(), file, row.names = TRUE)
+        write.csv(circacompare_res(), file, row.names = FALSE)
       }, error = function(e) {
         stop("Failed to write CSV file: ", e$message)
       })
@@ -3446,6 +3438,13 @@ server <- function(input, output) {
       period     = input$Period,
       data_type  = input$data_type
     )
+    # 确保Gene列存在（从行名创建Gene列）
+    if (!is.null(result$results) && !"gene_id" %in% colnames(result$results)) {
+      if (!is.null(rownames(result$results))) {
+        result$results <- cbind(gene_id = rownames(result$results), result$results)
+        rownames(result$results) <- NULL
+      }
+    }
     
     # 转换category数据结构（与compareRhythms保持一致）
     if (!is.null(result$category)) {

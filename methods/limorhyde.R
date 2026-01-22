@@ -135,7 +135,7 @@ run_limorhyde <- function(input_data, period, nKnots) {
       by = "feature"
     ) %>%
     dplyr::select(
-      geneid = feature,
+      gene_id = feature,
       paste0("rhy_p.value(", groups_order[1], ")"), paste0("rhy_p.value(", groups_order[2], ")"),
       paste0("peak_phase(", groups_order[1], ")"), paste0("peak_phase(", groups_order[2], ")"), diff_peak_phase,
       paste0("peak_value(", groups_order[1], ")"), paste0("peak_value(", groups_order[2], ")"),
@@ -144,7 +144,8 @@ run_limorhyde <- function(input_data, period, nKnots) {
       paste0("peak_trough_amp(", groups_order[1], ")"), paste0("peak_trough_amp(", groups_order[2], ")"), diff_peak_trough_amp,
       paste0("mesor(", groups_order[1], ")"), paste0("mesor(", groups_order[2], ")"), diff_mesor,
       diff_rhy_dist,
-      p.value, q.value
+      p.overall_diff = p.value,  #改名
+      q.overall_diff = q.value  
     )
   return(merge_table)
 }

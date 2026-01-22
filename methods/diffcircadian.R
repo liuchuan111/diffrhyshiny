@@ -3,8 +3,7 @@
 library(diffCircadian)
 library(nloptr)
 
-# setwd("/home/liulu/paper/shiny/7methods_app/data/")
-# input_data <- read.csv("./example.csv", header = TRUE, row.names = 1)
+# input_data <- read.csv("/home/liulu/paper/diffrhyshiny/data/example.csv", header = TRUE, row.names = 1)
 # type <- "all"
 # period = 24
 # method = "LR"
@@ -55,7 +54,7 @@ run_diffcircadian <- function(input_data, period, method, type) {
   
   # -------- 3. 初始化结果表 --------
   gene_all <- rownames(input_data)
-  result_diff_all <- data.frame(genes = gene_all)
+  result_diff_all <- data.frame(gene_id = gene_all)
   
   for(metric in metrics){
     result_diff_all[[paste0(metric, "(", groups_order[1], ")")]] <- NA
@@ -68,7 +67,7 @@ run_diffcircadian <- function(input_data, period, method, type) {
  #单组节律p值
   rhy_dcc <- function(dat, time) {
     res <- data.frame(
-      genes = rownames(dat),
+      gene_id = rownames(dat),
       pvalue = NA,
       peakTime = NA
     )
@@ -83,20 +82,20 @@ run_diffcircadian <- function(input_data, period, method, type) {
   rhy_group1 <- rhy_dcc(group1_expr, time1)
   rhy_group2 <- rhy_dcc(group2_expr, time2)
   
-  # 2. 初始化结果表（先创建genes列）
+  # 2. 初始化结果表（先创建gene_id列）
   gene_all <- rownames(input_data)
-  result_diff_all <- data.frame(genes = gene_all)
+  result_diff_all <- data.frame(gene_id = gene_all)
   
   # 3. 添加单组节律p值列（在最前面）
-  if(all(rhy_group1$genes == result_diff_all$genes)) {
+  if(all(rhy_group1$gene_id == result_diff_all$gene_id)) {
     result_diff_all[[paste0("rhy_p.value(", groups_order[1], ")")]] <- rhy_group1$pvalue
     result_diff_all[[paste0("rhy_p.value(", groups_order[2], ")")]] <- rhy_group2$pvalue
     result_diff_all[[paste0("peakTime(", groups_order[1], ")")]] <- rhy_group1$peakTime
     result_diff_all[[paste0("peakTime(", groups_order[2], ")")]] <- rhy_group2$peakTime
   } else {
     # 确保按正确的基因顺序添加
-    match_idx1 <- match(result_diff_all$genes, rhy_group1$genes)
-    match_idx2 <- match(result_diff_all$genes, rhy_group2$genes)
+    match_idx1 <- match(result_diff_all$gene_id, rhy_group1$gene_id)
+    match_idx2 <- match(result_diff_all$gene_id, rhy_group2$gene_id)
     result_diff_all[[paste0("rhy_p.value(", groups_order[1], ")")]] <- rhy_group1$pvalue[match_idx1]
     result_diff_all[[paste0("rhy_p.value(", groups_order[2], ")")]] <- rhy_group2$pvalue[match_idx2]
     result_diff_all[[paste0("peakTime(", groups_order[1], ")")]] <- rhy_group1$peakTime

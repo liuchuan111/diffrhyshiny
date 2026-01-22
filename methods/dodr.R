@@ -1,13 +1,13 @@
 # methods/dodr.R
 
 
-# setwd("/home/liulu/paper/shiny/7methods_app/data/")
-# input_data <- read.csv("./example.csv", header = TRUE)
-# input_data <- input_data[1:500, ]
-# period = 24
-# method = "robust"
+
 library(DODR)
 run_dodr <- function(input_data, period, method) {
+  
+  # input_data <- read.csv("/home/liulu/paper/diffrhyshiny/data/example.csv", header = TRUE, row.names = 1)
+  # period = 24
+  # method = "robust"
   
   #----------1.数据读取进来，整理成DODR需要的格式----------
   if (!is.null(input_data[[1]])) {
@@ -55,6 +55,15 @@ run_dodr <- function(input_data, period, method) {
   pvalues <- dodr_pvalue$meta.p.val
   BH.Q <- p.adjust(pvalues, method = "BH")
   dodr_pvalue$meta.p.val.BH <- BH.Q
+  
+  #行名改为第一列
+  dodr_pvalue <- data.frame(
+    gene_id = rownames(dodr_pvalue),  # 将行名作为 gene_id 列
+    dodr_pvalue,                      # 包含原始数据
+    row.names = NULL,           # 删除行名
+    stringsAsFactors = FALSE,
+    check.names = FALSE         # 保持列名不变
+  )
   
   return(dodr_pvalue)
 }

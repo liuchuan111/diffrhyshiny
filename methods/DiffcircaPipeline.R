@@ -102,7 +102,7 @@ full_merged <- full_merged[, !colnames(full_merged) %in% c("post.hoc.A.By.p","po
 full_merged <- full_merged[, colnames(full_merged) != "P"] #删除P列
 
 rename_map <- list(
-  gname = "geneid",
+  gname = "gene_id",
   pG1 = paste0("rhy_p.value(", groups_order[1], ")"),
   pG2 = paste0("rhy_p.value(", groups_order[2], ")"),
   TOJR = "TOJR",

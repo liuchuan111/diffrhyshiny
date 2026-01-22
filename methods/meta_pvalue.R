@@ -20,20 +20,30 @@ run_meta_p <- function(selected_gene, input_data,
   }
   
   # 确保所有数据都有行名
-  if (!"geneid" %in% colnames(limorhyde_data)) {
+  if (!"gene_id" %in% colnames(dodr_data)) {
+    stop("DODR data must have 'geneid' column")
+  }
+  rownames(dodr_data) <- dodr_data$gene_id
+  
+  if (!"gene_id" %in% colnames(limorhyde_data)) {
     stop("LimoRhyde data must have 'geneid' column")
   }
-  rownames(limorhyde_data) <- limorhyde_data$geneid
+  rownames(limorhyde_data) <- limorhyde_data$gene_id
   
-  if (!"genes" %in% colnames(diffcircadian_data)) {
-    stop("diffCircadian data must have 'genes' column")
+  if (!"gene_id" %in% colnames(circacompare_data)) {
+    stop("CircaCompare data must have 'geneid' column")
   }
-  rownames(diffcircadian_data) <- diffcircadian_data$genes
+  rownames(circacompare_data) <- circacompare_data$gene_id
   
-  if (!"geneid" %in% colnames(DiffcircaPipeline_data)) {
-    stop("DiffcircaPipeline data must have 'geneid' column")
+  if (!"gene_id" %in% colnames(diffcircadian_data)) {
+    stop("diffCircadian data must have 'gene_id' column")
   }
-  rownames(DiffcircaPipeline_data) <- DiffcircaPipeline_data$geneid
+  rownames(diffcircadian_data) <- diffcircadian_data$gene_id
+  
+  if (!"gene_id" %in% colnames(DiffcircaPipeline_data)) {
+    stop("DiffcircaPipeline data must have 'gene_id' column")
+  }
+  rownames(DiffcircaPipeline_data) <- DiffcircaPipeline_data$gene_id
   
   # 检查选定的基因是否在所有方法的结果中
   if (!selected_gene %in% rownames(dodr_data)) {
@@ -61,8 +71,8 @@ run_meta_p <- function(selected_gene, input_data,
   }
   
   # LimoRhyde p值
-  if (selected_gene %in% rownames(limorhyde_data) && "p.value" %in% colnames(limorhyde_data)) {
-    gene_pvals$limorhyde <- limorhyde_data[selected_gene, "p.value"]
+  if (selected_gene %in% rownames(limorhyde_data) && "p.overall_diff" %in% colnames(limorhyde_data)) {
+    gene_pvals$limorhyde <- limorhyde_data[selected_gene, "p.overall_diff"]
   }
   
   # circacompare p值
@@ -120,7 +130,7 @@ run_meta_p <- function(selected_gene, input_data,
   # 从所有基因中提取p值构建矩阵
   p_matrix <- data.frame(
     dodr = dodr_data[common_genes, "meta.p.val.BH"],
-    limorhyde = limorhyde_data[common_genes, "p.value"],
+    limorhyde = limorhyde_data[common_genes, "p.overall_diff"],
     circacompare_amp = circacompare_data[common_genes, "p.value_diff_amp"],
     circacompare_phase = circacompare_data[common_genes, "p.value_diff_phase"],
     diffcircadian_amp = diffcircadian_data[common_genes, "p.value_diff_amp"],

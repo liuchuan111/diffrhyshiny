@@ -98,7 +98,7 @@ if(just_classify){
   if("adj_p_val_KD" %in% colnames(results)) colnames_new <- gsub("adj_p_val_KD", paste0("rhy_q.value(", groups_order[2], ")"), colnames_new)
   if("adj_p_val_DR" %in% colnames(results)) colnames_new <- gsub("adj_p_val_DR", "rhy_q.value(diff)", colnames_new)
 }
-colnames_new <- gsub("^id$", "geneid", colnames_new)
+colnames_new <- gsub("^id$", "gene_id", colnames_new)
 colnames(results) <- colnames_new
 
 
