@@ -513,20 +513,30 @@ ui <- tagList(
               
               # 技术支持部分
               fluidRow(
-                column(
-                  width = 12,
-                  div(
-                    style = "text-align: center; padding: 25px; background-color: #f8f9fa; border-radius: 6px; margin-top: 30px; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 14.5px;",
-                    p(style = "margin-bottom: 8px;",
-                      "For any questions or suggestions, please contact:",
-                      tags$strong("liuchuan@cqupt.edu.cn")
-                    ),
-                    hr(style = "width: 100px; margin: 15px auto; border-color: #dee2e6;"),
-                    p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0", 
-                      style = "margin-top: 10px; font-size: 13.5px; color: #adb5bd;")
-                  )
-                )
-              )
+                  column(
+                        width = 12,
+                        div(
+                          style = "text-align: center; padding: 25px; background-color: #f8f9fa; border-radius: 6px; margin-top: 30px; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 14.5px;",
+                          p(style = "margin-bottom: 8px;",
+                             "For any questions, bug reports, or suggestions, please visit our"
+                            ),
+                     # 使用 icon 和 a 标签创建一个美观的 GitHub 按钮
+                          tags$a(
+                            href = "https://github.com/liuchuan111/diffrhyshiny", # 请替换为您真实的 GitHub Issues 地址
+                            target = "_blank", 
+                            class = "btn btn-default",
+                            style = "margin: 10px 0; border-color: #dee2e6; color: #333; font-weight: 500;",
+                            icon("github"), " GitHub Repository & Issues"
+                            ),
+                            p(style = "font-size: 13px; color: #868e96; margin-top: 5px;",
+                            "Please submit an issue on GitHub for technical support."
+                            ),
+                            hr(style = "width: 100px; margin: 15px auto; border-color: #dee2e6;"),
+                            p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0", 
+                            style = "margin-top: 10px; font-size: 13.5px; color: #adb5bd;")
+                            )
+                        )
+                    )
       ),
       #---------"Data_Upload"的展示栏-----
       tabItem(tabName = "Data_Upload",
