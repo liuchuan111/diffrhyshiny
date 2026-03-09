@@ -97,10 +97,9 @@ You can obtain the source code using one of the two methods below:
 * **Option A: Using Git (Recommended)**
     Open your terminal/command prompt and run:
     ```bash
-    git clone [https://github.com/liuchuan111/diffrhyshiny](https://github.com/liuchuan111/diffrhyshiny)
+    git clone https://github.com/liuchuan111/diffrhyshiny
     ```
-    *This method keeps the folder name as `diffrhyshiny` and allows for easy updates via `git pull`.*
-
+  
 * **Option B: Manual Download**
     Download the ZIP file from GitHub and extract it. Note that the folder may be named `diffrhyshiny-main` by default.
 
