@@ -72,7 +72,7 @@ run_plotline <- function(selected_gene, input_data) {
     # 添加折线
     geom_line(data = gene_summary, 
               aes(x = time, y = mean_expression, color = group, group = group),
-              size = 1) +
+              linewidth = 1) +
     # 添加平均值点
     geom_point(data = gene_summary, 
                aes(x = time, y = mean_expression, color = group),
@@ -89,8 +89,8 @@ run_plotline <- function(selected_gene, input_data) {
       legend.position = "right",
       panel.grid.major = element_blank(),
       panel.grid.minor = element_blank(),
-      axis.line = element_line(color = "black", size = 0.5),
-      axis.ticks = element_line(color = "black", size = 0.5),
+      axis.line = element_line(color = "black", linewidth = 0.5),
+      axis.ticks = element_line(color = "black", linewidth = 0.5),
       # 放大坐标轴刻度值
       axis.text = element_text(size = 14, color = "black"),  # 坐标轴刻度文字
       axis.text.x = element_text(size = 14, color = "black"), # X轴刻度文字

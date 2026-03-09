@@ -81,4 +81,3 @@ run_circacompare <- function(input_data, period) {
   
   return(ccout)
 }
-
