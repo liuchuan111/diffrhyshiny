@@ -48,7 +48,15 @@ run_dodr <- function(input_data, period, method) {
   times1 <- group1_data$time
   times2 <- group2_data$time
   ##----------3.计算----------
-  dodr_result <- dodr(group1_expr, group2_expr, times1, times2, period = period, method = method)
+  dodr_result <- withCallingHandlers(
+    dodr(group1_expr, group2_expr, times1, times2, period = period, method = method),
+    warning = function(w) {
+      if (grepl("Convergence status not zero", conditionMessage(w), fixed = TRUE) ||
+          grepl("rfit: Convergence status not zero", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   dodr_pvalue <- dodr_result[["p.value.table"]]
   rownames(dodr_pvalue) <- geneid
   
