@@ -17,35 +17,6 @@ Please visit https://www.rstudio.com/ to install RStudio.
 ### Step 2: Install Required R Packages
 
 ```
-library(shiny)
-library(shinydashboard)
-library(DT)
-library(shinycssloaders)
-library(shinyWidgets)
-library(fresh) 
-library(plotly)
-
-library(DODR)
-library(circacompare)
-library(diffCircadian)
-library(dryR)
-library(limorhyde)
-library(limorhyde2)
-library(compareRhythms)
-library(DiffCircaPipeline)
-
-library(EmpiricalBrownsMethod)
-library(data.table)
-library(stringr)
-library(limma)
-library(tidyverse)
-library(dplyr)
-library(tidyr)
-library(nloptr)
-library(ggplot2)
-```
-
-```
 if (!requireNamespace("BiocManager", quietly = TRUE))
 install.packages("BiocManager")
 if (!require("devtools", quietly = TRUE))
@@ -90,6 +61,34 @@ install.packages("nloptr")
 install.packages("ggplot2")
 ```
 
+```
+library(shiny)
+library(shinydashboard)
+library(DT)
+library(shinycssloaders)
+library(shinyWidgets)
+library(fresh) 
+library(plotly)
+
+library(DODR)
+library(circacompare)
+library(diffCircadian)
+library(dryR)
+library(limorhyde)
+library(limorhyde2)
+library(compareRhythms)
+library(DiffCircaPipeline)
+
+library(EmpiricalBrownsMethod)
+library(data.table)
+library(stringr)
+library(limma)
+library(tidyverse)
+library(dplyr)
+library(tidyr)
+library(nloptr)
+library(ggplot2)
+```
 ### Step 3: Download the Repository
 
 You can obtain the source code using one of the two methods below:
