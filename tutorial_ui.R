@@ -1,0 +1,214 @@
+tutorial_tab <- tabItem(
+  tabName = "Tutorial",
+  
+  fluidRow(
+    column(
+      width = 10,
+      offset = 1,
+      
+      box(
+        title = tagList(icon("book-open"), "Tutorial"),
+        status = "primary",
+        solidHeader = TRUE,
+        width = 12,
+        
+        div(
+          style = "padding:35px; font-size:16px; line-height:2;",
+          
+          h2(
+            "User Tutorial",
+            style = "text-align:center; font-weight:bold; margin-bottom:35px; color:#2c3e50;"
+          ),
+          
+          # Step 1
+          div(
+            style = "background:#f8f9fa; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #3498db;",
+            h3("Step 1: Data Upload", style = "color:#3498db; font-weight:600;"),
+            p(
+              "Upload a CSV-format data file. The first column should contain gene names, ",
+              "and the remaining columns should contain expression data from different experimental conditions and time points. ",
+              "Column names should follow the format ",
+              tags$code("group_time_rep"),
+              ", for example ",
+              tags$code("control_CT4_rep1"),
+              ", representing the experimental group, time point, and biological replicate, respectively."
+            ),
+            tags$img(
+              src = "4-4.png",
+              width = "85%",
+              style = "
+              display:block;
+              margin:20px auto;
+              border-radius:8px;
+              border:1px solid #ddd; "
+            ),
+            p(style = "text-align:center; color:#666;", "Data Upload Page")
+          ),
+          
+          # Step 2
+          div(
+            style = "background:#ffffff; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #27ae60; box-shadow:0 2px 8px rgba(0,0,0,0.06);",
+            h3("Step 2: Method Selection", style = "color:#27ae60; font-weight:600;"),
+            p(
+              "Users can select the corresponding algorithm in the Method Selection interface. ",
+              "Taking LimoRhyde as an example, after clicking “LimoRhyde”, the page displays the method description area and the Analysis Settings area. ",
+              "The method description introduces the basic principle and function of the algorithm. ",
+              "LimoRhyde evaluates whether rhythmic changes exist between different conditions, while LimoRhyde2 further estimates differences in rhythm-related parameters, including Mesor, Amplitude, and Phase. ",
+              "The system integrates the results of both methods and outputs complete rhythmic statistics to identify genes with altered rhythmic patterns. ",
+              "After parameter configuration, users can click the “Run” button to start the analysis."
+            ),
+            tags$img(
+              src = "4-5.png",
+              width = "85%",
+              style = "
+              display:block;
+              margin:20px auto;
+              border-radius:8px;
+              border:1px solid #ddd; "
+            ),
+            p(style = "text-align:center; color:#666;", "Algorithm execution interface")
+          ),
+          
+          # Results Output
+          div(
+            style = "background:#f8f9fa; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #f39c12;",
+            h3("Results Output", style = "color:#f39c12; font-weight:600;"),
+            p(
+              "The results are displayed in the Analysis Results module. ",
+              "The system presents all analysis results and provides filtering functions for each column, allowing users to screen target results according to selected thresholds. ",
+              "The result table also supports downloading. ",
+              "For algorithms that support differential rhythmicity classification, including DiffCircaPipeline, compareRhythms, and dryR, the platform provides classification results using tables, bar plots, and pie charts. ",
+              "These visualizations include category information, the number of genes in each category, and the corresponding percentage. ",
+              "Together, these formats provide both precise data and intuitive visualization for understanding the distribution of differential rhythmic patterns."
+            ),
+            tags$img(
+              src = "4-6.png",
+              width = "85%",
+              style = "
+              display:block;
+              margin:20px auto;
+              border-radius:8px;
+              border:1px solid #ddd; "
+            ),
+            p(style = "text-align:center; color:#666;", "Results output interface")
+          ),
+          
+          # Step 3
+          div(
+            style = "background:#ffffff; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #8e44ad; box-shadow:0 2px 8px rgba(0,0,0,0.06);",
+            
+            h3(
+              "Step 3: Summary and Integrated Decision",
+              style = "color:#8e44ad; font-weight:600;"
+            ),
+            
+            p(
+              "After all selected algorithms complete the analysis, the platform enters the ",
+              tags$strong("Summary"),
+              " page for integrated result visualization and interpretation."
+            ),
+            
+            p(
+              "The ",
+              tags$strong("Gene List"),
+              " module displays all genes in the uploaded dataset and provides filtering and search functions, ",
+              "allowing users to quickly locate target genes. "
+            ),
+            
+            p(
+              "The ",
+              tags$strong("Method Run Status"),
+              " module shows the execution status of each selected algorithm. ",
+              "The last column displays the number of genes contained in the output results of each method, ",
+              "which helps users evaluate the completeness and running status of the analysis."
+            ),
+            
+            p(
+              "The ",
+              tags$strong("Gene Expression Analysis"),
+              " module visualizes temporal expression patterns using both ",
+              tags$strong("Line Plot"),
+              " and ",
+              tags$strong("Curve Plot"),
+              ". ",
+              "When a gene is selected from the Gene List, the corresponding expression figures are automatically generated and can be downloaded directly."
+            ),
+            
+            tags$img(
+              src = "4-7.png",
+              width = "85%",
+              style = "
+              display:block;
+              margin:20px auto;
+              border-radius:8px;
+              border:1px solid #ddd; "
+            ),
+            
+            p(
+              style = "text-align:center; color:#666;",
+              "Summary results display interface"
+            ),
+            
+            p(
+              "For the five hypothesis-testing-based methods ",
+              tags$strong("(DODR, LimoRhyde, CircaCompare, diffCircadian, and DiffCircaPipeline)"),
+              ", the platform automatically summarizes the major significance results in the ",
+              tags$strong("Hypothesis Test Methods"),
+              " table. ",
+              "These results include differential rhythmic parameters such as amplitude ",
+              tags$code("p.diff_amp"),
+              ", phase ",
+              tags$code("p.diff_phase"),
+              ", mesor ",
+              tags$code("p.diff_mesor"),
+              ", overall rhythmicity ",
+              tags$code("p.diff_overall"),
+              ", and model fitting difference ",
+              tags$code("p.diff_fit"),
+              "."
+            ),
+            
+            p(
+              "In contrast, the model-selection-based methods ",
+              tags$strong("compareRhythms"),
+              " and ",
+              tags$strong("dryR"),
+              " do not calculate significance p-values directly. ",
+              "Instead, they classify genes into rhythmicity categories and assign corresponding model weights ",
+              tags$code("weight"),
+              ". ",
+              "The weight ranges from 0 to 1, and values closer to 1 indicate higher confidence for assigning a gene into a specific rhythmicity category. ",
+              "These results are summarized in the ",
+              tags$strong("Model Selection Methods"),
+              " table. ",
+              "Unavailable values are displayed as ",
+              tags$code("NA"),
+              "."
+            ),
+            
+            p(
+              "To further improve reliability, the platform integrates significance information from multiple hypothesis-testing methods using ",
+              tags$strong("Empirical Brown’s Method (EBM)"),
+              ", generating a combined p-value for comprehensive differential rhythmicity identification."
+            ),
+            
+            tags$img(
+              src = "4-8.png",
+              width = "85%",
+              style = "
+              display:block;
+              margin:20px auto;
+              border-radius:8px;
+              border:1px solid #ddd; "
+            ),
+            
+            p(
+              style = "text-align:center; color:#666;",
+              "Summary results page"
+            )
+          )
+        )
+      )
+    )
+  )
+)

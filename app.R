@@ -40,6 +40,7 @@ source("methods/dryR.R")
 source("methods/plot_line.R")
 source("methods/plot_curve.R")
 source("methods/meta_pvalue.R")
+source("tutorial_ui.R")
 
 options(shiny.maxRequestSize = 50*1024^2)  # 允许最大上传文件为50MB
 
@@ -72,18 +73,18 @@ ui <- tagList(
   tags$head(tags$title("Welcome to DiffRhyShiny")),#为浏览器添加标签页名
   
   dashboardPage(
-  skin = "blue",
-  #--------Header(标题栏)-----
-  dashboardHeader(
-    title = div(
-      style = "display: flex; align-items: center; margin-left: 30px;", 
-      icon("clock", style = "margin-right: 8px;"),
-      "DiffRhyShiny"
-    ),
-    titleWidth = 350,
-    tags$li(
-      class = "dropdown",
-      tags$style(HTML("
+    skin = "blue",
+    #--------Header(标题栏)-----
+    dashboardHeader(
+      title = div(
+        style = "display: flex; align-items: center; margin-left: 30px;", 
+        icon("clock", style = "margin-right: 8px;"),
+        "DiffRhyShiny"
+      ),
+      titleWidth = 350,
+      tags$li(
+        class = "dropdown",
+        tags$style(HTML("
       .main-header .logo {
         height: 50px;
         line-height: 50px;
@@ -93,49 +94,50 @@ ui <- tagList(
         font-size: 18px !important;
       }
     "))
-    )
-  ),
-  
-  #--------Sidebar(侧边栏)----
-  dashboardSidebar(
-    width = 350,
-    sidebarMenu(
-      id = "sidebar",
-      style = "font-size: 15px;",
-      
-      div(style = "margin-top: 15px;"),
-      menuItem("Introduction", tabName = "Introduction", icon = icon("home")),
-      hr(class="sidebarsplitter"), #界限
-      menuItem("Data Upload", tabName = "Data_Upload", icon = icon("upload")),
-      hr(class="sidebarsplitter"),
-      
-      div(style = "padding: 15px 15px 5px 15px;",
-          h4("Method Selection", style = "font-weight: 900; margin-bottom: 10px;")),
-      menuItem("DODR", tabName = "DODR",icon = icon("calculator")), #, icon = icon("")添加图标
-      menuItem("LimoRhyde", tabName = "LimoRhyde",icon = icon("ruler-combined")),
-      menuItem("CircaCompare", tabName = "CircaCompare", icon = icon("exchange-alt")),
-      menuItem("diffCircadian", tabName = "diffCircadian", icon = icon("cogs")),
-      menuItem("DiffcircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
-      menuItem("compareRhythms", tabName = "compareRhythms", icon = icon("sitemap")),
-      menuItem("dryR", tabName = "dryR", icon = icon("chart-bar")),
-      hr(class="sidebarsplitter"), #界限
-      menuItem("Summary", tabName = "Summary",icon = icon("chart-pie")),
-      hr(class="sidebarsplitter"),
-      
-      tags$div(
-        style = "max-width: 300px; word-wrap: break-word; word-break: break-word; white-space: normal; overflow-x: hidden;",
-        tableOutput("summaryTable")
       )
-    )
-  ),
-  
-  #--------Body(展示栏)------
-  dashboardBody(
-    use_theme(DRtheme),  # 应用自定义主题
+    ),
     
-    tags$head(
-      tags$link(rel = "stylesheet", type = "text/css", href = "button.css"),
-      tags$style(HTML("
+    #--------Sidebar(侧边栏)----
+    dashboardSidebar(
+      width = 350,
+      sidebarMenu(
+        id = "sidebar",
+        style = "font-size: 15px;",
+        
+        div(style = "margin-top: 15px;"),
+        menuItem("Introduction", tabName = "Introduction", icon = icon("home")),
+        menuItem("Tutorial", tabName = "Tutorial", icon = icon("book-open")),
+        hr(class="sidebarsplitter"), #界限
+        menuItem("Data Upload", tabName = "Data_Upload", icon = icon("upload")),
+        hr(class="sidebarsplitter"),
+        
+        div(style = "padding: 15px 15px 5px 15px;",
+            h4("Method Selection", style = "font-weight: 900; margin-bottom: 10px;")),
+        menuItem("DODR", tabName = "DODR",icon = icon("calculator")), #, icon = icon("")添加图标
+        menuItem("LimoRhyde", tabName = "LimoRhyde",icon = icon("ruler-combined")),
+        menuItem("CircaCompare", tabName = "CircaCompare", icon = icon("exchange-alt")),
+        menuItem("diffCircadian", tabName = "diffCircadian", icon = icon("cogs")),
+        menuItem("DiffcircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
+        menuItem("compareRhythms", tabName = "compareRhythms", icon = icon("sitemap")),
+        menuItem("dryR", tabName = "dryR", icon = icon("chart-bar")),
+        hr(class="sidebarsplitter"), #界限
+        menuItem("Summary", tabName = "Summary",icon = icon("chart-pie")),
+        hr(class="sidebarsplitter"),
+        
+        tags$div(
+          style = "max-width: 300px; word-wrap: break-word; word-break: break-word; white-space: normal; overflow-x: hidden;",
+          tableOutput("summaryTable")
+        )
+      )
+    ),
+    
+    #--------Body(展示栏)------
+    dashboardBody(
+      use_theme(DRtheme),  # 应用自定义主题
+      
+      tags$head(
+        tags$link(rel = "stylesheet", type = "text/css", href = "button.css"),
+        tags$style(HTML("
         /* 全局样式优化 */
         body {
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -275,8 +277,8 @@ ui <- tagList(
           border: none;
         }
       "))
-    ),
-    tags$style(HTML(" #调整上传数据的上传按钮和文本宽度一致
+      ),
+      tags$style(HTML(" #调整上传数据的上传按钮和文本宽度一致
     /* 对齐fileInput的按钮和文本框 */
     .btn-file {
       height: 38px;
@@ -293,827 +295,554 @@ ui <- tagList(
       margin-top: 5px;
     }
   ")),
-    
-    tabItems(
-      # 在UI部分的tabItems中添加Introduction展示栏
-      # 放在tabItems的第一个位置
       
-      #---------"Introduction"展示栏-----
-      tabItem(tabName = "Introduction",
-              # 主标题区域
-              div(
-                style = "text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #3c8dbc 0%, #2c3e50 100%); color: white; border-radius: 10px; margin-bottom: 30px;",
-                h1("Differential Rhythmicity Analysis Platform", style = "font-size: 36px; font-weight: bold; margin-bottom: 15px;"),
-                p("Integrated analysis tool with seven mainstream methods", style = "font-size: 18px; margin-top: 10px;")
-              ),
-              
-              # 平台介绍卡片
-              fluidRow(
-                column(
-                  width = 10,
-                  offset = 1,
-                  box(
-                    title = tagList(icon("info-circle"), "Platform Introduction"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = FALSE,
-                    style = "border-top: 3px solid #3c8dbc; margin-bottom: 25px;",
-                    div(
-                      style = "font-size: 15px; line-height: 1.7; padding: 20px 25px;",
-                      tags$p(HTML("<strong style='color: #3c8dbc;'>Welcome to the Differential Rhythmicity Analysis Platform!</strong>")),
-                      p("This platform is an interactive web tool that integrates seven mainstream differential rhythmicity analysis methods, designed specifically for biological rhythm researchers."),
-                      p("With this platform, you can:"),
-                      tags$ul(
-                        style = "padding-left: 22px; margin-bottom: 25px;",
-                        tags$li("Upload your own time-series expression data (e.g., gene expression, protein expression, etc.)"),
-                        tags$li("Select the most suitable analysis method based on your data characteristics"),
-                        tags$li("Run multiple analysis methods in one-stop and compare results"),
-                        tags$li("Visualize analysis results and export high-quality charts and data")
-                      ),
-                      hr(style = "border-color: #e0e0e0; margin: 25px 0;"),
-                      h4("Main Features", style = "color: #3c8dbc; margin-top: 0; font-weight: 600;"),
-                      tags$ul(
-                        style = "padding-left: 22px; margin-bottom: 0;",
-                        tags$li(strong("Comprehensive Method Coverage:"), "Integrates seven mainstream differential rhythmicity analysis methods"),
-                        tags$li(strong("User-Friendly Interface:"), "No programming experience required, click to complete analysis"),
-                        tags$li(strong("Real-time Results Display:"), "Interactive tables and graphical results display"),
-                        tags$li(strong("Batch Data Processing:"), "Supports simultaneous analysis of thousands of genes/proteins"),
-                        tags$li(strong("Flexible Parameter Adjustment:"), "Adjust analysis parameters according to experimental design"),
-                        tags$li(strong("One-click Export Function:"), "Easily export analysis results and charts")
-                      )
-                    )
-                  )
-                )
-              ),
-              
-              # 方法特性对比表格部分 
-              fluidRow(
-                column(
-                  width = 12,
-                  box(
-                    title = tagList(icon("flask"), "Method Feature Comparison Overview"),
-                    status = "success",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    style = "margin-bottom: 25px;",
-                    div(
-                      style = "font-size: 15px; padding: 0 10px;",
-                      
-                      # 方法对比表格
-                      h5("Comparison of Seven Differential Rhythmicity Analysis Methods", style = "color: #2c3e50; margin-bottom: 15px; font-weight: 600;"),
-                      
-                      # 使用DT创建交互式表格
-                      DTOutput("methods_comparison_table"),
-                      
-                      # 表格说明
-                      div(
-                        style = "background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #5cb85c;",
-                        h6(icon("info-circle"), "Table Explanation:", style = "color: #5cb85c; margin-top: 0; font-weight: 600;"),
-                        tags$ul(
-                          style = "padding-left: 20px; margin-bottom: 5px; font-size: 14px;",
-                          tags$li(strong("Differential A/Phase/M:"), "Denotes differential analysis of amplitude, phase, and mesor (mean level), respectively."),
-                          tags$li(strong("Differential Fit:"), "Assessment of differences in model goodness-of-fit."),
-                          tags$li(strong("Overall Rhythmicity Difference:"), "Statistical test for overall differences in rhythmic patterns."),
-                          tags$li(strong("Rhythm Classification:"), "Categorization of genes into specific rhythmic patterns (e.g., RhyI, RhyII, RhyBoth, Arrhy, etc.)."),
-                          tags$li(strong("√:"), "Indicates that the method supports this specific function or provides the corresponding parameter."),
-                          tags$li(strong("Normalized:"), "Continuous data adjusted for technical variations (TPM, CPM, FPKM, etc.)."),
-                          tags$li(strong("Raw Counts:"), "Unprocessed integer read counts.")
-                        )
-                      )
-                    )
-                  )
-                )
-              ),
-              
-              # 三个并列的Box: 数据准备提示、方法选择建议、快速开始
-              fluidRow(
-                # 数据准备提示 Box
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("database"), "Data Preparation Tips"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    style = "height: 100%; border-top: 3px solid #3c8dbc;",
-                    div(
-                      style = "font-size: 15px; line-height: 1.7; padding: 15px;",
-                      p("All methods accept normalized data.", style = "font-weight: 600;"),
-                      h5("Recommended data preprocessing:", style = "color: #3c8dbc; font-weight: 600; margin-top: 5px;"),
-                      tags$ul(
-                        style = "padding-left: 20px; margin-bottom: 5px;",
-                        tags$li("Principal component analysis (PCA) to check for batch effects"),
-                        tags$li("Filter low-quality or low-expression genes"),
-                        tags$li("Data normalization/standardization processing")
-                      )
-                    )
-                  )
+      tabItems(
+        # 在UI部分的tabItems中添加Introduction展示栏
+        # 放在tabItems的第一个位置
+        
+        #---------"Introduction"展示栏-----
+        tabItem(tabName = "Introduction",
+                # 主标题区域
+                div(
+                  style = "text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #3c8dbc 0%, #2c3e50 100%); color: white; border-radius: 10px; margin-bottom: 30px;",
+                  h1("Differential Rhythmicity Analysis Platform", style = "font-size: 36px; font-weight: bold; margin-bottom: 15px;"),
+                  p("Integrated analysis tool with seven mainstream methods", style = "font-size: 18px; margin-top: 10px;")
                 ),
                 
-                # 方法选择建议 Box
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("lightbulb"), "Method Selection Recommendations"),
-                    status = "warning",
-                    solidHeader = TRUE,
-                    width = 12,
-                    style = "height: 100%; border-top: 3px solid #f39c12;",
-                    div(
-                      style = "font-size: 15px; line-height: 1.7; padding: 15px;",
-                      h5("Select based on analysis needs:", style = "color: #f39c12; font-weight: 600; margin-top: 5px;"),
-                      tags$ul(
-                        style = "padding-left: 20px; margin-bottom: 20px; line-height: 1.6;",
-                        
-                        tags$li(
-                          strong("Handling missing data:"), "DiffcircaPipeline",
-                          tags$br(),
-                          tags$small(style = "color: #666;", "Optimized for irregular sampling or missing observations.")
-                        ),
-                        
-                        tags$li(
-                          style = "margin-top: 10px;",
-                          strong("Detailed parametric characterization:"), "DiffcircaPipeline, diffCircadian, CircaCompare",
-                          tags$br(),
-                          tags$small(style = "color: #666;", "Quantifies specific changes in Amplitude, Phase, and Mesor.")
-                        ),
-                        
-                        tags$li(
-                          style = "margin-top: 10px;",
-                          strong("Rhythmicity pattern categorization:"), "DiffcircaPipeline, compareRhythms, dryR",
-                          tags$br(),
-                          tags$small(style = "color: #666;", "Classifies genes into biological categories like gain or loss of rhythm.")
-                        ),
-                        
-                        tags$li(
-                          style = "margin-top: 10px;",
-                          strong("Multiple group comparisons:"), "dryR",
-                          tags$br(),
-                          tags$small(style = "color: #666;", "Designed for complex setups involving three or more experimental conditions.")
-                        ),
-                        
-                        tags$li(
-                          style = "margin-top: 10px;",
-                          strong("Resilience to noise:"), "DODR, LimoRhyde",
-                          tags$br(),
-                          tags$small(style = "color: #666;", "Robust detection for datasets with high variability or outliers.")
-                        ),
-                        
-                        tags$li(
-                          style = "margin-top: 10px;",
-                          strong("Longitudinal & repeated measures:"), "compareRhythms",
-                          tags$br(),
-                          tags$small(style = "color: #666;", "Designed to accommodate studies where individuals are sampled repeatedly over time.")
-                        )
-                      )
-                      # tags$ul(
-                      #   style = "padding-left: 20px; margin-bottom: 20px;",
-                      #   tags$li(strong("Handling missing data:"), "DiffcircaPipeline"),
-                      #   tags$li(strong("Detailed parametric characterization:"), "DiffcircaPipeline, diffCircadian, CircaCompare"),
-                      #   tags$li(strong("Rhythmicity pattern categorization:"), "DiffcircaPipeline, compareRhythms, dryR"),
-                      #   tags$li(strong("Multiple group comparisons:"), "dryR"),
-                      #   tags$li(strong("Resilience to noise:"), "DODR, LimoRhyde"),
-                      #   tags$li(strong("Longitudinal & repeated measures:"), "compareRhythms")
-                      # )
-                    )
-                  )
-                ),
-                
-                # 快速开始 Box
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("play-circle"), "Quick Start"),
-                    status = "info",
-                    solidHeader = TRUE,
-                    width = 12,
-                    style = "height: 100%; border-top: 3px solid #17a2b8;",
-                    div(
-                      style = "font-size: 15px; line-height: 1.7; padding: 15px;",
-                      h5("Three steps to complete your analysis:", style = "color: #17a2b8; font-weight: 600; margin-top: 5px; margin-bottom: 15px;"),
-                      tags$ol(
-                        style = "padding-left: 22px; margin-bottom: 20px;",
-                        tags$li(strong("Data Upload:"), "Upload CSV-formatted time-series files on the", tags$code("Data Upload"), "page."),
-                        tags$li(strong("Method Selection:"), "Choose suitable analysis methods from the sidebar and adjust the parameters as needed."),
-                        tags$li(strong("Results Viewing:"), "View results on each method's page and use the one-click download function for easy data export."),
-                      ),
-                      div(
-                        style = "margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;",
-                        tags$span(style = "color: #17a2b8; margin-right: 5px;", icon("info-circle")),
-                        strong("Comprehensive Comparison:"), 
-                        "If multiple methods are selected, visit the", tags$code("Summary"), "page to compare results across different algorithms."
-                      )
-                    )
-                  )
-                )
-              ),
-              
-              # 技术支持部分
-              fluidRow(
+                # 平台介绍卡片
+                fluidRow(
                   column(
-                        width = 12,
-                        div(
-                          style = "text-align: center; padding: 25px; background-color: #f8f9fa; border-radius: 6px; margin-top: 30px; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 14.5px;",
-                          p(style = "margin-bottom: 8px;",
-                             "For any questions, bug reports, or suggestions, please visit our"
-                            ),
-                     # 使用 icon 和 a 标签创建一个美观的 GitHub 按钮
-                          tags$a(
-                            href = "https://github.com/liuchuan111/diffrhyshiny", # 请替换为您真实的 GitHub Issues 地址
-                            target = "_blank", 
-                            class = "btn btn-default",
-                            style = "margin: 10px 0; border-color: #dee2e6; color: #333; font-weight: 500;",
-                            icon("github"), " GitHub Repository & Issues"
-                            ),
-                            p(style = "font-size: 13px; color: #868e96; margin-top: 5px;",
-                            "Please submit an issue on GitHub for technical support."
-                            ),
-                            hr(style = "width: 100px; margin: 15px auto; border-color: #dee2e6;"),
-                            p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0", 
-                            style = "margin-top: 10px; font-size: 13.5px; color: #adb5bd;")
-                            )
+                    width = 10,
+                    offset = 1,
+                    box(
+                      title = tagList(icon("info-circle"), "Platform Introduction"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = FALSE,
+                      style = "border-top: 3px solid #3c8dbc; margin-bottom: 25px;",
+                      div(
+                        style = "font-size: 15px; line-height: 1.7; padding: 20px 25px;",
+                        tags$p(HTML("<strong style='color: #3c8dbc;'>Welcome to the Differential Rhythmicity Analysis Platform!</strong>")),
+                        p("This platform is an interactive web tool that integrates seven mainstream differential rhythmicity analysis methods, designed specifically for biological rhythm researchers."),
+                        p("With this platform, you can:"),
+                        tags$ul(
+                          style = "padding-left: 22px; margin-bottom: 25px;",
+                          tags$li("Upload your own time-series expression data (e.g., gene expression, protein expression, etc.)"),
+                          tags$li("Select the most suitable analysis method based on your data characteristics"),
+                          tags$li("Run multiple analysis methods in one-stop and compare results"),
+                          tags$li("Visualize analysis results and export high-quality charts and data")
+                        ),
+                        hr(style = "border-color: #e0e0e0; margin: 25px 0;"),
+                        h4("Main Features", style = "color: #3c8dbc; margin-top: 0; font-weight: 600;"),
+                        tags$ul(
+                          style = "padding-left: 22px; margin-bottom: 0;",
+                          tags$li(strong("Comprehensive Method Coverage:"), "Integrates seven mainstream differential rhythmicity analysis methods"),
+                          tags$li(strong("User-Friendly Interface:"), "No programming experience required, click to complete analysis"),
+                          tags$li(strong("Real-time Results Display:"), "Interactive tables and graphical results display"),
+                          tags$li(strong("Batch Data Processing:"), "Supports simultaneous analysis of thousands of genes/proteins"),
+                          tags$li(strong("Flexible Parameter Adjustment:"), "Adjust analysis parameters according to experimental design"),
+                          tags$li(strong("One-click Export Function:"), "Easily export analysis results and charts")
                         )
+                      )
                     )
-      ),
-      #---------"Data_Upload"的展示栏-----
-      tabItem(tabName = "Data_Upload",
-              fluidRow( 
-                column(  #放在左侧
-                  width = 5,
-                  box(
-                    title = tagList(icon("lightbulb"), "Data Requirements"),  # 数据要求+图标
-                    status = "primary",
-                    solidHeader = TRUE,
+                  )
+                ),
+                
+                # 方法特性对比表格部分 
+                fluidRow(
+                  column(
                     width = 12,
-                    collapsible = TRUE,
-                    style = "background-color: #f9fbfd; border-radius: 10px; border: 1px solid #dce3eb;",
+                    box(
+                      title = tagList(icon("flask"), "Method Feature Comparison Overview"),
+                      status = "success",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      collapsed = FALSE,
+                      style = "margin-bottom: 25px;",
+                      div(
+                        style = "font-size: 15px; padding: 0 10px;",
+                        
+                        # 方法对比表格
+                        h5("Comparison of Seven Differential Rhythmicity Analysis Methods", style = "color: #2c3e50; margin-bottom: 15px; font-weight: 600;"),
+                        
+                        # 使用DT创建交互式表格
+                        DTOutput("methods_comparison_table"),
+                        
+                        # 表格说明
+                        div(
+                          style = "background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #5cb85c;",
+                          h6(icon("info-circle"), "Table Explanation:", style = "color: #5cb85c; margin-top: 0; font-weight: 600;"),
+                          tags$ul(
+                            style = "padding-left: 20px; margin-bottom: 5px; font-size: 14px;",
+                            tags$li(strong("Differential A/Phase/M:"), "Denotes differential analysis of amplitude, phase, and mesor (mean level), respectively."),
+                            tags$li(strong("Differential Fit:"), "Assessment of differences in model goodness-of-fit."),
+                            tags$li(strong("Overall Rhythmicity Difference:"), "Statistical test for overall differences in rhythmic patterns."),
+                            tags$li(strong("Rhythm Classification:"), "Categorization of genes into specific rhythmic patterns (e.g., RhyI, RhyII, RhyBoth, Arrhy, etc.)."),
+                            tags$li(strong("√:"), "Indicates that the method supports this specific function or provides the corresponding parameter."),
+                            tags$li(strong("Normalized:"), "Continuous data adjusted for technical variations (TPM, CPM, FPKM, etc.)."),
+                            tags$li(strong("Raw Counts:"), "Unprocessed integer read counts.")
+                          )
+                        )
+                      )
+                    )
+                  )
+                ),
+                
+                # 三个并列的Box: 数据准备提示、方法选择建议、快速开始
+                fluidRow(
+                  # 数据准备提示 Box
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("database"), "Data Preparation Tips"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      style = "height: 100%; border-top: 3px solid #3c8dbc;",
+                      div(
+                        style = "font-size: 15px; line-height: 1.7; padding: 15px;",
+                        p("All methods accept normalized data.", style = "font-weight: 600;"),
+                        h5("Recommended data preprocessing:", style = "color: #3c8dbc; font-weight: 600; margin-top: 5px;"),
+                        tags$ul(
+                          style = "padding-left: 20px; margin-bottom: 5px;",
+                          tags$li("Principal component analysis (PCA) to check for batch effects"),
+                          tags$li("Filter low-quality or low-expression genes"),
+                          tags$li("Data normalization/standardization processing")
+                        )
+                      )
+                    )
+                  ),
+                  
+                  # 方法选择建议 Box
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("lightbulb"), "Method Selection Recommendations"),
+                      status = "warning",
+                      solidHeader = TRUE,
+                      width = 12,
+                      style = "height: 100%; border-top: 3px solid #f39c12;",
+                      div(
+                        style = "font-size: 15px; line-height: 1.7; padding: 15px;",
+                        h5("Select based on analysis needs:", style = "color: #f39c12; font-weight: 600; margin-top: 5px;"),
+                        tags$ul(
+                          style = "padding-left: 20px; margin-bottom: 20px; line-height: 1.6;",
+                          
+                          tags$li(
+                            strong("Handling missing data:"), "DiffcircaPipeline",
+                            tags$br(),
+                            tags$small(style = "color: #666;", "Optimized for irregular sampling or missing observations.")
+                          ),
+                          
+                          tags$li(
+                            style = "margin-top: 10px;",
+                            strong("Detailed parametric characterization:"), "DiffcircaPipeline, diffCircadian, CircaCompare",
+                            tags$br(),
+                            tags$small(style = "color: #666;", "Quantifies specific changes in Amplitude, Phase, and Mesor.")
+                          ),
+                          
+                          tags$li(
+                            style = "margin-top: 10px;",
+                            strong("Rhythmicity pattern categorization:"), "DiffcircaPipeline, compareRhythms, dryR",
+                            tags$br(),
+                            tags$small(style = "color: #666;", "Classifies genes into biological categories like gain or loss of rhythm.")
+                          ),
+                          
+                          tags$li(
+                            style = "margin-top: 10px;",
+                            strong("Multiple group comparisons:"), "dryR",
+                            tags$br(),
+                            tags$small(style = "color: #666;", "Designed for complex setups involving three or more experimental conditions.")
+                          ),
+                          
+                          tags$li(
+                            style = "margin-top: 10px;",
+                            strong("Resilience to noise:"), "DODR, LimoRhyde",
+                            tags$br(),
+                            tags$small(style = "color: #666;", "Robust detection for datasets with high variability or outliers.")
+                          ),
+                          
+                          tags$li(
+                            style = "margin-top: 10px;",
+                            strong("Longitudinal & repeated measures:"), "compareRhythms",
+                            tags$br(),
+                            tags$small(style = "color: #666;", "Designed to accommodate studies where individuals are sampled repeatedly over time.")
+                          )
+                        )
+                        # tags$ul(
+                        #   style = "padding-left: 20px; margin-bottom: 20px;",
+                        #   tags$li(strong("Handling missing data:"), "DiffcircaPipeline"),
+                        #   tags$li(strong("Detailed parametric characterization:"), "DiffcircaPipeline, diffCircadian, CircaCompare"),
+                        #   tags$li(strong("Rhythmicity pattern categorization:"), "DiffcircaPipeline, compareRhythms, dryR"),
+                        #   tags$li(strong("Multiple group comparisons:"), "dryR"),
+                        #   tags$li(strong("Resilience to noise:"), "DODR, LimoRhyde"),
+                        #   tags$li(strong("Longitudinal & repeated measures:"), "compareRhythms")
+                        # )
+                      )
+                    )
+                  ),
+                  
+                  # 快速开始 Box
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("play-circle"), "Quick Start"),
+                      status = "info",
+                      solidHeader = TRUE,
+                      width = 12,
+                      style = "height: 100%; border-top: 3px solid #17a2b8;",
+                      div(
+                        style = "font-size: 15px; line-height: 1.7; padding: 15px;",
+                        h5("Three steps to complete your analysis:", style = "color: #17a2b8; font-weight: 600; margin-top: 5px; margin-bottom: 15px;"),
+                        tags$ol(
+                          style = "padding-left: 22px; margin-bottom: 20px;",
+                          tags$li(strong("Data Upload:"), "Upload CSV-formatted time-series files on the", tags$code("Data Upload"), "page."),
+                          tags$li(strong("Method Selection:"), "Choose suitable analysis methods from the sidebar and adjust the parameters as needed."),
+                          tags$li(strong("Results Viewing:"), "View results on each method's page and use the one-click download function for easy data export.")
+                        ),
+                        div(
+                          style = "margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;",
+                          tags$span(style = "color: #17a2b8; margin-right: 5px;", icon("info-circle")),
+                          strong("Comprehensive Comparison:"), 
+                          "If multiple methods are selected, visit the", tags$code("Summary"), "page to compare results across different algorithms."
+                        )
+                      )
+                    )
+                  )
+                ),
+                
+                # 技术支持部分
+                fluidRow(
+                  column(
+                    width = 12,
                     div(
-                      style = "font-size: 15px; line-height: 1.8; padding: 20px;",
-                      h5("File Format:", style = "color: #3498db; margin-top: 0;"),
-                      tags$ul(
-                        style = "list-style-type: none; padding-left: 0;",
-                        tags$li(icon("file-csv", style = "color: #27ae60;"), strong(" Format:"), " CSV file"),
-                        tags$li(icon("dna", style = "color: #27ae60;"), strong(" First column:"), " Gene names"),
-                        tags$li(icon("columns", style = "color: #27ae60;"), strong(" Column format:"), " group_time_rep (e.g., control_CT4_rep1)")
+                      style = "text-align: center; padding: 25px; background-color: #f8f9fa; border-radius: 6px; margin-top: 30px; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 14.5px;",
+                      p(style = "margin-bottom: 8px;",
+                        "For any questions or suggestions, please contact:",
+                        tags$strong("liuchuan@cqupt.edu.cn")
                       ),
-                      hr(),
-                      h5("Example Data Structure:", style = "color: #3498db;"),
-                      pre("Gene,control_CT0,control_CT4,control_CT8
+                      hr(style = "width: 100px; margin: 15px auto; border-color: #dee2e6;"),
+                      p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0", 
+                        style = "margin-top: 10px; font-size: 13.5px; color: #adb5bd;")
+                    )
+                  )
+                )
+        ),
+        
+        #---------"Tutorial"展示栏-----
+        tutorial_tab,
+        #---------"Data_Upload"的展示栏-----
+        tabItem(tabName = "Data_Upload",
+                fluidRow( 
+                  column(  #放在左侧
+                    width = 5,
+                    box(
+                      title = tagList(icon("lightbulb"), "Data Requirements"),  # 数据要求+图标
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      style = "background-color: #f9fbfd; border-radius: 10px; border: 1px solid #dce3eb;",
+                      div(
+                        style = "font-size: 15px; line-height: 1.8; padding: 20px;",
+                        h5("File Format:", style = "color: #3498db; margin-top: 0;"),
+                        tags$ul(
+                          style = "list-style-type: none; padding-left: 0;",
+                          tags$li(icon("file-csv", style = "color: #27ae60;"), strong(" Format:"), " CSV file"),
+                          tags$li(icon("dna", style = "color: #27ae60;"), strong(" First column:"), " Gene names"),
+                          tags$li(icon("columns", style = "color: #27ae60;"), strong(" Column format:"), " group_time_rep (e.g., control_CT4_rep1)")
+                        ),
+                        hr(),
+                        h5("Example Data Structure:", style = "color: #3498db;"),
+                        pre("Gene,control_CT0,control_CT4,control_CT8
                       Gene1,10.2,15.6,12.3
                       Gene2,8.5,9.2,7.8
                       Gene3,12.1,14.5,13.2"),
-                      downloadLink(
-                        "downloadData",
-                        tagList(icon("download"), " Download Example Data"),
-                        style = "display: inline-block; margin-top: 15px; padding: 8px 16px; background-color: #3498db; color: white; border-radius: 6px; text-decoration: none;"
-                      )
-                    )
-                  )
-                ),
-                column( #上传数据：放在右侧
-                  width = 7,
-                  box(
-                    title = tagList(icon("upload"), "Upload Data"),
-                    status = "success",
-                    solidHeader = TRUE,
-                    width = 12,
-                    div(
-                      style = "padding: 20px;", 
-                      fileInput("upload", "Choose CSV File",
-                                accept = ".csv",
-                                width = "100%",
-                                buttonLabel = "Browse...",
-                                placeholder = "No file selected") %>%
-                        tagAppendAttributes(style = "margin-top: 10px;"),
-                      fluidRow(
-                        column(
-                          width = 12,
-                          numericInput("Period",  #设置周期
-                                       tagList(icon("clock"), "Period"),
-                                       value = 24, 
-                                       min = 0, 
-                                       max = 30,
-                                       step = 1,
-                                       width = "100%")
+                        downloadLink(
+                          "downloadData",
+                          tagList(icon("download"), " Download Example Data"),
+                          style = "display: inline-block; margin-top: 15px; padding: 8px 16px; background-color: #3498db; color: white; border-radius: 6px; text-decoration: none;"
                         )
                       )
                     )
                   ),
-                  
-                  # 数据预览
-                  box(
-                    title = tagList(icon("table"), "Data Preview"),
-                    status = "info",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    div(
-                      style = "padding: 15px;",
-                      withSpinner(DT::dataTableOutput("preview"), type = 4, color = "#3498db")
-                    )
-                  )
-                )
-              )
-      ),
-      #---------"DODR"的展示栏---------
-      tabItem(tabName = "DODR",
-              uiOutput("dodr_text"),
-              
-              fluidRow(
-                # 左侧参数设置
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("cogs"), "Analysis Settings"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    div(
-                      style = "padding: 20px;",
-                      # DODR方法选择
-                      pickerInput("dodr_method",
-                                  tagList(icon("project-diagram"), "Select DODR Method(s)"),
-                                  choices = c("Robust" = "robust", 
-                                              "Least square" = "lsq", 
-                                              "ANOVA" = "ANOVA", 
-                                              "ScaleTest" = "scaleTest", 
-                                              "HarmNoisePred" = "HarmNoisePred", 
-                                              "All methods" = "all"),
-                                  selected = "robust",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    actionsBox = TRUE,
-                                    selectedTextFormat = "count > 2",
-                                    style = "btn-primary"
-                                  ),
-                                  multiple = FALSE,#单选
-                                  width = "100%"),
-                      
-                      # 方法说明
-                      hr(),
-                      div(
-                        style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px;",
-                        h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
-                        tags$ul(
-                          style = "padding-left: 20px; margin-bottom: 0;",
-                          tags$li(strong("Robust:"), "For data containing outliers"),
-                          tags$li(strong("Least square:"), "For clean, normally distributed data"),
-                          tags$li(strong("ANOVA:"), "Tests differences in phase and amplitude"),
-                          tags$li(strong("ScaleTest:"), "Tests differences in noise levels"),
-                          tags$li(strong("HarmNoisePred:"), "Combined scaleTest methods"),
-                          tags$li(strong("All methods:"), "Run all available methods")
-                        )
-                      ),
-                      
-                      # 运行按钮
-                      div(
-                        style = "text-align: center; margin-top: 20px;",
-                        actionButton("run_dodr",
-                                     tagList(icon("play-circle"), "Run DODR Analysis"),
-                                     style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
-                      )
-                    )
-                  )
-                ),
-                
-                # 右侧结果展示
-                column(
-                  width = 8,
-                  # 运行按钮响应区域
-                  div(
-                    style = "text-align: center; margin: 20px 0;",
-                    conditionalPanel(
-                      condition = "!input.run_dodr > 0",
-                      div(
-                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                        h4("Ready to Analyze", style = "color: #6c757d;"),
-                        p("Click the 'Run DODR Analysis' button to start", style = "color: #6c757d;")
-                      )
-                    )
-                  ),
-                  
-                  conditionalPanel(
-                    condition = "input.run_dodr > 0",
+                  column( #上传数据：放在右侧
+                    width = 7,
                     box(
-                      title = tagList(icon("table"), "Analysis Results"),
+                      title = tagList(icon("upload"), "Upload Data"),
                       status = "success",
                       solidHeader = TRUE,
                       width = 12,
-                      collapsible = TRUE,
-                      collapsed = FALSE,
                       div(
-                        style = "padding: 20px;",
-                        div(
-                          style = "text-align: right; margin-bottom: 15px;",
-                          downloadButton("download_dodr",
-                                         "Download Results",
-                                         style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
-                        ),
-                        withSpinner(DTOutput("dodr_result"), type = 4, color = "#3498db")
-                      )
-                    )
-                  )
-                )
-              )
-      ),
-      
-      #---------"LimoRhyde"的展示栏--------
-      tabItem(tabName = "LimoRhyde",
-              uiOutput("limorhyde_text"),
-              
-              fluidRow(
-                # 左侧参数设置
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("cogs"), "Analysis Settings"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    div(
-                      style = "padding: 20px;",
-                      # nKnots设置
-                      sliderInput("nKnots",
-                                  tagList(icon("link"), "Number of Knots"),
-                                  min = 2, 
-                                  max = 6, 
-                                  value = 3, 
-                                  step = 1,
+                        style = "padding: 20px;", 
+                        fileInput("upload", "Choose CSV File",
+                                  accept = ".csv",
                                   width = "100%",
-                                  post = " knots"),
-                      
-                      # 参数说明
-                      hr(),
-                      div(
-                        style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 20px;",
-                        h5(icon("info-circle"), "Parameter Guidance:", style = "color: #3498db; margin-top: 0;"),
-                        tags$ul(
-                          style = "padding-left: 20px; margin-bottom: 0;",
-                          tags$li("Number of internal knots for the periodic spline for the time variable."),
-                          tags$li("Higher values fit more complex and flexible curves"),
-                          tags$li("Lower values produce smoother, less flexible curves"),
-                          tags$li("Default value (3) is suitable for most circadian datasets")
+                                  buttonLabel = "Browse...",
+                                  placeholder = "No file selected") %>%
+                          tagAppendAttributes(style = "margin-top: 10px;"),
+                        fluidRow(
+                          column(
+                            width = 12,
+                            numericInput("Period",  #设置周期
+                                         tagList(icon("clock"), "Period"),
+                                         value = 24, 
+                                         min = 0, 
+                                         max = 30,
+                                         step = 1,
+                                         width = "100%")
+                          )
                         )
-                      ),
-                      
-                      # 运行按钮
-                      div(
-                        style = "text-align: center; margin-top: 20px;",
-                        actionButton("run_limorhyde",
-                                     tagList(icon("play-circle"), "Run LimoRhyde Analysis"),
-                                     style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
                       )
-                    )
-                  )
-                ),
-                
-                # 右侧结果展示
-                column(
-                  width = 8,
-                  # 运行按钮响应区域
-                  div(
-                    style = "text-align: center; margin: 20px 0;",
-                    conditionalPanel(
-                      condition = "!input.run_limorhyde > 0",
-                      div(
-                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                        h4("Ready to Analyze", style = "color: #6c757d;"),
-                        p("Click the 'Run LimoRhyde Analysis' button to start", style = "color: #6c757d;")
-                      )
-                    )
-                  ),
-                  #结果展示
-                  conditionalPanel(
-                    condition = "input.run_limorhyde > 0",
+                    ),
+                    
+                    # 数据预览
                     box(
-                      title = tagList(icon("table"), "Analysis Results"),
-                      status = "success",
+                      title = tagList(icon("table"), "Data Preview"),
+                      status = "info",
                       solidHeader = TRUE,
                       width = 12,
                       collapsible = TRUE,
                       collapsed = FALSE,
                       div(
+                        style = "padding: 15px;",
+                        withSpinner(DT::dataTableOutput("preview"), type = 4, color = "#3498db")
+                      )
+                    )
+                  )
+                )
+        ),
+        #---------"DODR"的展示栏---------
+        tabItem(tabName = "DODR",
+                uiOutput("dodr_text"),
+                
+                fluidRow(
+                  # 左侧参数设置
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("cogs"), "Analysis Settings"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      div(
                         style = "padding: 20px;",
+                        # DODR方法选择
+                        pickerInput("dodr_method",
+                                    tagList(icon("project-diagram"), "Select DODR Method(s)"),
+                                    choices = c("Robust" = "robust", 
+                                                "Least square" = "lsq", 
+                                                "ANOVA" = "ANOVA", 
+                                                "ScaleTest" = "scaleTest", 
+                                                "HarmNoisePred" = "HarmNoisePred", 
+                                                "All methods" = "all"),
+                                    selected = "robust",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      actionsBox = TRUE,
+                                      selectedTextFormat = "count > 2",
+                                      style = "btn-primary"
+                                    ),
+                                    multiple = FALSE,#单选
+                                    width = "100%"),
+                        
+                        # 方法说明
+                        hr(),
                         div(
-                          style = "text-align: right; margin-bottom: 15px;",
-                          downloadButton("download_limorhyde",
-                                         "Download Results",
-                                         style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px;",
+                          h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
+                          tags$ul(
+                            style = "padding-left: 20px; margin-bottom: 0;",
+                            tags$li(strong("Robust:"), "For data containing outliers"),
+                            tags$li(strong("Least square:"), "For clean, normally distributed data"),
+                            tags$li(strong("ANOVA:"), "Tests differences in phase and amplitude"),
+                            tags$li(strong("ScaleTest:"), "Tests differences in noise levels"),
+                            tags$li(strong("HarmNoisePred:"), "Combined scaleTest methods"),
+                            tags$li(strong("All methods:"), "Run all available methods")
+                          )
                         ),
-                        withSpinner(DTOutput("limorhyde_result"), type = 4, color = "#3498db")
-                      )
-                    )
-                  )
-                )
-              )
-      ),
-      #---------"circacompre"的展示栏----------
-      tabItem(tabName = "CircaCompare",
-              uiOutput("circacompare_text"), #文字介绍
-              
-              # 运行按钮
-              div(
-                style = "text-align: center; margin: 20px 0;",
-                actionButton("run_circacompare",
-                             tagList(icon("play-circle"), "Run CircaCompare Analysis"),
-                             style = "font-size: 16px; padding: 12px 30px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
-              ),
-              
-              # 右侧结果展示
-              column(
-                width = 12,
-                # 运行按钮响应区域
-                div(
-                  style = "text-align: center; margin: 20px 0;",
-                  conditionalPanel(
-                    condition = "!input.run_circacompare > 0",
-                    div(
-                      style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                      icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                      h4("Ready to Analyze", style = "color: #6c757d;"),
-                      p("Click the 'Run CircaCompare Analysis' button to start", style = "color: #6c757d;")
-                    )
-                  )
-                ),
-                
-                # 结果展示
-                conditionalPanel(
-                  condition = "input.run_circacompare > 0",
-                  box(
-                    title = tagList(icon("table"), "Analysis Results"),
-                    status = "success",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    div(
-                      style = "padding: 20px;",
-                      div(
-                        style = "text-align: right; margin-bottom: 15px;",
-                        downloadButton("download_circacompare",
-                                       "Download Results",
-                                       style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
-                      ),
-                      withSpinner(DTOutput("circacompare_result"), type = 4, color =  "#3498db")
-                    )
-                  )
-                )
-              )
-      ),
-      #---------"diffcircadian"的展示栏---------
-      tabItem(tabName = "diffCircadian",
-              uiOutput("diffcircadian_text"), #文字介绍
-              
-              fluidRow(
-                # 左侧参数设置
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("cogs"), "Analysis Settings"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    div(
-                      style = "padding: 20px;",
-                      # 方法选择
-                      pickerInput("diffcircadian_method", 
-                                  tagList(icon("project-diagram"), "Statistical Method"),
-                                  choices = c("LR" = "LR", "Wald" = "Wald"),
-                                  selected = "LR",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    style = "btn-primary"
-                                  ),
-                                  width = "100%"),
-                      
-                      # 参数选择
-                      pickerInput("type",
-                                  tagList(icon("calculator"), "Parameters to Test"),
-                                  choices = c("Amplitude" = "amplitude", 
-                                              "Phase" = "phase", 
-                                              "Mesor" = "basal", 
-                                              "Fit" = "fit", 
-                                              "All Parameters" = "all"),
-                                  selected = "all",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    actionsBox = TRUE,
-                                    selectedTextFormat = "count > 2"
-                                  ),
-                                  multiple = FALSE,
-                                  width = "100%"),
-                      
-                      # 方法说明
-                      hr(),
-                      div(
-                        style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px;",
-                        h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
-                        p(strong("LR:"), "Likelihood Ratio test", style = "font-size: 13px;"),
-                        p(strong("Wald:"), "Wald test", style = "font-size: 13px;"),
-                        p("Choose 'All Parameters' for comprehensive analysis", style = "font-size: 13px;")
-                      ),
-                      
-                      # 运行按钮
-                      div(
-                        style = "text-align: center; margin-top: 20px;",
-                        actionButton("run_diffcircadian",
-                                     tagList(icon("play-circle"), "Run diffCircadian Analysis"),
-                                     style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none;")
-                      )
-                    )
-                  )
-                ),
-                
-                # 右侧结果展示
-                column(
-                  width = 8,
-                  # 运行按钮响应区域
-                  div(
-                    style = "text-align: center; margin: 20px 0;",
-                    conditionalPanel(
-                      condition = "!input.run_diffcircadian > 0",
-                      div(
-                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                        h4("Ready to Analyze", style = "color: #6c757d;"),
-                        p("Click the 'Run diffCircadian Analysis' button to start", style = "color: #6c757d;")
+                        
+                        # 运行按钮
+                        div(
+                          style = "text-align: center; margin-top: 20px;",
+                          actionButton("run_dodr",
+                                       tagList(icon("play-circle"), "Run DODR Analysis"),
+                                       style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
+                        )
                       )
                     )
                   ),
                   
                   # 右侧结果展示
-                  conditionalPanel(
-                    condition = "input.run_diffcircadian > 0",
-                    box(
-                      title = tagList(icon("table"), "Analysis Results"),
-                      status = "success",
-                      solidHeader = TRUE,
-                      width = 12,
-                      collapsible = FALSE,
-                      div(
-                        style = "padding: 20px;",
-                        fluidRow(
-                          column(
-                            width = 12,
-                            div(
-                              style = "text-align: right; margin-bottom: 15px;",
-                              downloadButton("download_diffcircadian",
-                                             "Download Results",
-                                             style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
-                            ),
-                            withSpinner(DTOutput("diffcircadian_result"), type = 4, color = "#3498db")
-                          )
+                  column(
+                    width = 8,
+                    # 运行按钮响应区域
+                    div(
+                      style = "text-align: center; margin: 20px 0;",
+                      conditionalPanel(
+                        condition = "!input.run_dodr > 0",
+                        div(
+                          style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                          icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                          h4("Ready to Analyze", style = "color: #6c757d;"),
+                          p("Click the 'Run DODR Analysis' button to start", style = "color: #6c757d;")
+                        )
+                      )
+                    ),
+                    
+                    conditionalPanel(
+                      condition = "input.run_dodr > 0",
+                      box(
+                        title = tagList(icon("table"), "Analysis Results"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        div(
+                          style = "padding: 20px;",
+                          div(
+                            style = "text-align: right; margin-bottom: 15px;",
+                            downloadButton("download_dodr",
+                                           "Download Results",
+                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          ),
+                          withSpinner(DTOutput("dodr_result"), type = 4, color = "#3498db")
                         )
                       )
                     )
                   )
                 )
-              )
-      ),
-      
-      #---------"DiffcircaPipeline"的展示栏----------
-      tabItem(tabName = "DiffcircaPipeline",
-              uiOutput("DiffcircaPipeline_text"),
-              
-              fluidRow(
-                # 左侧参数设置
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("cogs"), "Analysis Settings"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    div(
-                      style = "padding: 20px;",
-                      
-                      # 方法选择
-                      pickerInput("DiffcircaPipeline_method",
-                                  tagList(icon("project-diagram"), "Statistical Method"),
-                                  choices = c("Sidak_FS" = "Sidak_FS", 
-                                              "Sidak_BS" = "Sidak_BS", 
-                                              "VDA" = "VDA",
-                                              "AWFisher" = "AWFisher"),
-                                  selected = "Sidak_FS",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    style = "btn-primary"
-                                  ),
-                                  width = "100%"),
-                      
-                      # # 振幅阈值
-                      # numericInput("amp.cutoff", 
-                      #              tagList(icon("chart-line"), "Minimum Amplitude (log₂)"),
-                      #              value = 0, 
-                      #              min = 0,
-                      #              width = "100%"),
-                      
-                      # 显著性水平
-                      fluidRow(
-                        column(
-                          width = 6,
-                          sliderInput("alpha",#判断单组节律，从而决定TOJR的结果
-                                      tagList(icon("balance-scale"), "TOJR Threshold"),
-                                      min = 0, max = 1, value = 0.05, step = 0.01,
-                                      width = "100%")
-                        ),
-                        column(
-                          width = 6,
-                          sliderInput("alpha.FDR",##判断单组节律，从而决定TOJR.FDR的结果
-                                      tagList(icon("filter"), "TOJR.FDR Threshold"),
-                                      min = 0, max = 1, value = 0.05, step = 0.01,
-                                      width = "100%")
-                        )
-                      ),
-                      
-                      # 参数选择
-                      pickerInput("Par",
-                                  tagList(icon("calculator"), "Parameters to Calculate"),
-                                  choices = c("Amplitude" = "A", 
-                                              "Phase" = "phase", 
-                                              "Mesor" = "M",
-                                              "Amplitude & Phase" = "A&phase",
-                                              "Amplitude & phase & M" = "A&phase&M"),
-                                  selected = "A&phase&M",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    actionsBox = TRUE,
-                                    selectedTextFormat = "count > 2"
-                                  ),
-                                  multiple = FALSE,#单选
-                                  width = "100%"),
-                      
-                      # 分类类型选择
-                      pickerInput("TOJR",
-                                  tagList(icon("sitemap"), "Classification Type"),
-                                  choices = c(
-                                    "Raw Classification (TOJR)" = "DCP_result$rhythm.joint$TOJR",
-                                    "FDR-adjusted Classification (TOJR.FDR)" = "DCP_result$rhythm.joint$TOJR.FDR"),
-                                  selected = "DCP_result$rhythm.joint$TOJR",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    style = "btn-primary"
-                                  ),
-                                  width = "100%"),
-                      
-                      # 参数说明
-                      hr(),
-                      div(
-                        style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 15px;",
-                        h5(icon("lightbulb"), "Parameter Guidance:", style = "color: #3498db; margin-top: 0;"),
-                        tags$ul(
-                          style = "padding-left: 20px; margin-bottom: 0;",
-                          tags$li(strong("Sidak_FS/BS:"), "Selective sequential model selection with Sidak-adjusted p-values, offering improved Type I error control compared to other methods."),
-                          tags$li(strong("VDA:"), "Venn Diagram Analysis."),
-                          tags$li(strong("AWFisher:"), "Adaptively Weighted Fisher's method."),
-                          tags$li(strong("TOJR Threshold (α):"), "Unadjusted p-value threshold for determining rhythmicity in each group, which is used to classify genes into TOJR (unadjusted)."),
-                          tags$li(strong("TOJR.FDR Threshold (αFDR):"), "FDR-adjusted p-value threshold for determining rhythmicity in each group, which is used to classify genes into TOJR.FDR (FDR-adjusted)."),
-                          tags$li(strong("Classification Type:"), "The classification of genes into four types of joint rhythmicity (TOJR/TOJR.FDR). This classification determines which biomarkers will undergo Fitness Test and Parameter Test.")
-                        )
-                      ),
-                      
-                      # 运行按钮
-                      div(
-                        style = "text-align: center; margin-top: 20px;",
-                        actionButton("run_DiffcircaPipeline",
-                                     tagList(icon("play-circle"), "Run DiffcircaPipeline Analysis"),
-                                     style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
-                      )
-                    )
-                  )
-                ),
+        ),
+        
+        #---------"LimoRhyde"的展示栏--------
+        tabItem(tabName = "LimoRhyde",
+                uiOutput("limorhyde_text"),
                 
-                # 右侧结果展示
-                column(
-                  width = 8,
-                  # 运行按钮响应区域
-                  div(
-                    style = "text-align: center; margin: 20px 0;",
-                    conditionalPanel(
-                      condition = "!input.run_DiffcircaPipeline > 0",
+                fluidRow(
+                  # 左侧参数设置
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("cogs"), "Analysis Settings"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      collapsed = FALSE,
                       div(
-                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                        h4("Ready to Analyze", style = "color: #6c757d;"),
-                        p("Click the 'Run DiffcircaPipeline Analysis' button to start", style = "color: #6c757d;")
+                        style = "padding: 20px;",
+                        # nKnots设置
+                        sliderInput("nKnots",
+                                    tagList(icon("link"), "Number of Knots"),
+                                    min = 2, 
+                                    max = 6, 
+                                    value = 3, 
+                                    step = 1,
+                                    width = "100%",
+                                    post = " knots"),
+                        
+                        # 参数说明
+                        hr(),
+                        div(
+                          style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 20px;",
+                          h5(icon("info-circle"), "Parameter Guidance:", style = "color: #3498db; margin-top: 0;"),
+                          tags$ul(
+                            style = "padding-left: 20px; margin-bottom: 0;",
+                            tags$li("Number of internal knots for the periodic spline for the time variable."),
+                            tags$li("Higher values fit more complex and flexible curves"),
+                            tags$li("Lower values produce smoother, less flexible curves"),
+                            tags$li("Default value (3) is suitable for most circadian datasets")
+                          )
+                        ),
+                        
+                        # 运行按钮
+                        div(
+                          style = "text-align: center; margin-top: 20px;",
+                          actionButton("run_limorhyde",
+                                       tagList(icon("play-circle"), "Run LimoRhyde Analysis"),
+                                       style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
+                        )
                       )
                     )
                   ),
                   
+                  # 右侧结果展示
+                  column(
+                    width = 8,
+                    # 运行按钮响应区域
+                    div(
+                      style = "text-align: center; margin: 20px 0;",
+                      conditionalPanel(
+                        condition = "!input.run_limorhyde > 0",
+                        div(
+                          style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                          icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                          h4("Ready to Analyze", style = "color: #6c757d;"),
+                          p("Click the 'Run LimoRhyde Analysis' button to start", style = "color: #6c757d;")
+                        )
+                      )
+                    ),
+                    #结果展示
+                    conditionalPanel(
+                      condition = "input.run_limorhyde > 0",
+                      box(
+                        title = tagList(icon("table"), "Analysis Results"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        div(
+                          style = "padding: 20px;",
+                          div(
+                            style = "text-align: right; margin-bottom: 15px;",
+                            downloadButton("download_limorhyde",
+                                           "Download Results",
+                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          ),
+                          withSpinner(DTOutput("limorhyde_result"), type = 4, color = "#3498db")
+                        )
+                      )
+                    )
+                  )
+                )
+        ),
+        #---------"circacompre"的展示栏----------
+        tabItem(tabName = "CircaCompare",
+                uiOutput("circacompare_text"), #文字介绍
+                
+                # 运行按钮
+                div(
+                  style = "text-align: center; margin: 20px 0;",
+                  actionButton("run_circacompare",
+                               tagList(icon("play-circle"), "Run CircaCompare Analysis"),
+                               style = "font-size: 16px; padding: 12px 30px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
+                ),
+                
+                # 右侧结果展示
+                column(
+                  width = 12,
+                  # 运行按钮响应区域
+                  div(
+                    style = "text-align: center; margin: 20px 0;",
+                    conditionalPanel(
+                      condition = "!input.run_circacompare > 0",
+                      div(
+                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                        h4("Ready to Analyze", style = "color: #6c757d;"),
+                        p("Click the 'Run CircaCompare Analysis' button to start", style = "color: #6c757d;")
+                      )
+                    )
+                  ),
+                  
+                  # 结果展示
                   conditionalPanel(
-                    condition = "input.run_DiffcircaPipeline > 0",
-                    # 主要结果表格
+                    condition = "input.run_circacompare > 0",
                     box(
                       title = tagList(icon("table"), "Analysis Results"),
                       status = "success",
@@ -1125,594 +854,860 @@ ui <- tagList(
                         style = "padding: 20px;",
                         div(
                           style = "text-align: right; margin-bottom: 15px;",
-                          downloadButton("download_DiffcircaPipeline",
+                          downloadButton("download_circacompare",
                                          "Download Results",
                                          style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
                         ),
-                        withSpinner(DTOutput("DiffcircaPipeline_result"), type = 4, color = "#3498db")
-                      )
-                    ),
-                    
-                    # 分类统计和可视化
-                    box(
-                      title = tagList(icon("chart-pie"), "Classification Summary"),
-                      status = "warning",
-                      solidHeader = TRUE,
-                      width = 12,
-                      collapsible = TRUE,
-                      collapsed = FALSE,
-                      style = "margin-top: 20px;",
-                      tabsetPanel(
-                        type = "tabs",
-                        tabPanel(
-                          tagList(icon("table"), "Summary Table"),
-                          div(
-                            style = "padding: 20px;",
-                            withSpinner(tableOutput("DiffcircaPipeline_category"), type = 4, color = "#3498db")
-                          )
-                        ),
-                        tabPanel(
-                          tagList(icon("chart-pie"), "Pie Chart"),
-                          div(
-                            style = "padding: 20px; text-align: center;",
-                            withSpinner(plotlyOutput("DiffcircaPipeline_pie_chart"), type = 4, color = "#3498db")
-                          )
-                        ),
-                        tabPanel(
-                          tagList(icon("chart-bar"), "Bar Plot"),
-                          div(
-                            style = "padding: 20px;",
-                            withSpinner(plotlyOutput("DiffcircaPipeline_bar_plot"), type = 4, color = "#3498db")
-                          )
-                        )
+                        withSpinner(DTOutput("circacompare_result"), type = 4, color =  "#3498db")
                       )
                     )
                   )
                 )
-              )
-      ),
-      #---------"comapreRhythms"的展示栏-----------
-      tabItem(tabName = "compareRhythms",
-              uiOutput("compareRhythms_text"),
-              
-              fluidRow(
-                # 左侧参数设置
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("cogs"), "Analysis Settings"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    div(
-                      style = "padding: 20px;",
-                      
-                      # 方法选择
-                      pickerInput("compareRhythms_method",
-                                  tagList(icon("project-diagram"), "Analysis Method"),
-                                  choices = c(
-                                    "Model Selection" = "mod_sel",
-                                    "DODR" = "dodr",
-                                    "Limma" = "limma",
-                                    "Voom" = "voom",
-                                    "DESeq2" = "deseq2",
-                                    "EdgeR" = "edger",
-                                    "Cosinor" = "cosinor"
-                                  ),
-                                  selected = "mod_sel",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    style = "btn-primary"
-                                  ),
-                                  width = "100%"),
-                      
-                      # 分类开关
+        ),
+        #---------"diffcircadian"的展示栏---------
+        tabItem(tabName = "diffCircadian",
+                uiOutput("diffcircadian_text"), #文字介绍
+                
+                fluidRow(
+                  # 左侧参数设置
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("cogs"), "Analysis Settings"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
                       div(
-                        style = "margin: 15px 0;",
-                        switchButton("just_classify", 
-                                     "Classification Only (No Parameter Fitting)", 
-                                     value = FALSE, 
-                                     col = "GB", 
-                                     type = "YN")
-                      ),
-                      
-                      # 模型选择参数（仅当选择mod_sel时显示）
-                      conditionalPanel(
-                        condition = "input.compareRhythms_method == 'mod_sel'",
-                        hr(),
-                        h5(icon("sliders-h"), "Model Selection Parameters:", style = "color: #3498db; margin-top: 10px;"),
-                        pickerInput("criterion",
-                                    tagList(icon("check-circle"), "Selection Criterion"),
-                                    choices = c("BIC" = "bic", "AIC" = "aic"),
-                                    selected = "bic",
+                        style = "padding: 20px;",
+                        # 方法选择
+                        pickerInput("diffcircadian_method", 
+                                    tagList(icon("project-diagram"), "Statistical Method"),
+                                    choices = c("LR" = "LR", "Wald" = "Wald"),
+                                    selected = "LR",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      style = "btn-primary"
+                                    ),
                                     width = "100%"),
-                        sliderInput("schwarz_wt_cutoff", 
-                                    tagList(icon("weight"), "Model Confidence Cutoff"),
-                                    min = 0, max = 1, value = 0, step = 0.05,
-                                    width = "100%")
-                      ),
-                      
-                      # 假设检验参数（其他方法时显示）
-                      conditionalPanel(
-                        condition = "['dodr','limma','voom','deseq2','edger','cosinor'].includes(input.compareRhythms_method)",
+                        
+                        # 参数选择
+                        pickerInput("type",
+                                    tagList(icon("calculator"), "Parameters to Test"),
+                                    choices = c("Amplitude" = "amplitude", 
+                                                "Phase" = "phase", 
+                                                "Mesor" = "basal", 
+                                                "Fit" = "fit", 
+                                                "All Parameters" = "all"),
+                                    selected = "all",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      actionsBox = TRUE,
+                                      selectedTextFormat = "count > 2"
+                                    ),
+                                    multiple = FALSE,
+                                    width = "100%"),
+                        
+                        # 方法说明
                         hr(),
-                        h5(icon("flask"), "Hypothesis Testing Parameters:", style = "color: #3498db; margin-top: 10px;"),
-                        fluidRow(
-                          column(
-                            width = 6,
-                            sliderInput("rhythm_fdr", 
-                                        tagList(icon("wave-square"), "Rhythm FDR"),
-                                        min = 0, max = 1, value = 0.05, step = 0.01,
-                                        width = "100%")
-                          ),
-                          column(
-                            width = 6,
-                            sliderInput("compare_fdr", 
-                                        tagList(icon("exchange-alt"), "Comparison FDR"),
-                                        min = 0, max = 1, value = 0.05, step = 0.01,
-                                        width = "100%")
-                          )
-                        )
-                      ),
-                      
-                      # 额外参数（特定方法时显示）
-                      conditionalPanel(
-                        condition = "['limma','voom','deseq2','edger'].includes(input.compareRhythms_method)",
                         div(
-                          style = "margin: 15px 0;",
-                          switchButton("just_rhythms", 
-                                       "Analyze Rhythms Only (No Expression)", 
-                                       value = FALSE, 
-                                       col = "GB", 
-                                       type = "YN")
-                        )
-                      ),
-                      
-                      conditionalPanel(
-                        condition = "input.compareRhythms_method == 'voom'",
+                          style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px;",
+                          h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
+                          p(strong("LR:"), "Likelihood Ratio test", style = "font-size: 13px;"),
+                          p(strong("Wald:"), "Wald test", style = "font-size: 13px;"),
+                          p("Choose 'All Parameters' for comprehensive analysis", style = "font-size: 13px;")
+                        ),
+                        
+                        # 运行按钮
                         div(
-                          style = "margin: 15px 0;",
-                          switchButton("outliers", 
-                                       "Outliers Removed", 
-                                       value = FALSE, 
-                                       col = "GB", 
-                                       type = "YN")
+                          style = "text-align: center; margin-top: 20px;",
+                          actionButton("run_diffcircadian",
+                                       tagList(icon("play-circle"), "Run diffCircadian Analysis"),
+                                       style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none;")
                         )
-                      ),
-                      
-                      conditionalPanel(
-                        condition = "input.compareRhythms_method == 'cosinor'",
-                        div(
-                          style = "margin: 15px 0;",
-                          switchButton("longitudinal", 
-                                       "Repeated Measures", 
-                                       value = FALSE, 
-                                       col = "GB", 
-                                       type = "YN")
-                        )
-                      ),
-                      
-                      # 方法说明
-                      hr(),
-                      div(
-                        style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 15px;",
-                        h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
-                        tags$ul(
-                          style = "padding-left: 20px; margin-bottom: 0;",
-                          tags$li(strong("Model Selection:"), "Flexible model comparison approach"),
-                          tags$li(strong("DODR/Limma:"), "For microarray/normalized data"),
-                          tags$li(strong("Voom/DESeq2/EdgeR:"), "For RNA-seq count data"),
-                          tags$li(strong("Cosinor:"), "Traditional cosine fitting approach")
-                        )
-                      ),
-                      
-                      # 运行按钮
-                      div(
-                        style = "text-align: center; margin-top: 20px;",
-                        actionButton("run_compareRhythms",
-                                     tagList(icon("play-circle"), "Run compareRhythms Analysis"),
-                                     style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
-                      )
-                    )
-                  )
-                ),
-                
-                # 右侧结果展示
-                column(
-                  width = 8,
-                  # 运行按钮响应区域
-                  div(
-                    style = "text-align: center; margin: 20px 0;",
-                    conditionalPanel(
-                      condition = "!input.run_compareRhythms > 0",
-                      div(
-                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                        h4("Ready to Analyze", style = "color: #6c757d;"),
-                        p("Click the 'Run compareRhythms Analysis' button to start", style = "color: #6c757d;")
                       )
                     )
                   ),
                   
-                  conditionalPanel(
-                    condition = "input.run_compareRhythms > 0",
-                    # 主要结果表格
-                    box(
-                      title = tagList(icon("table"), "Analysis Results"),
-                      status = "success",
-                      solidHeader = TRUE,
-                      width = 12,
-                      collapsible = TRUE,
-                      collapsed = FALSE,
-                      div(
-                        style = "padding: 20px;",
+                  # 右侧结果展示
+                  column(
+                    width = 8,
+                    # 运行按钮响应区域
+                    div(
+                      style = "text-align: center; margin: 20px 0;",
+                      conditionalPanel(
+                        condition = "!input.run_diffcircadian > 0",
                         div(
-                          style = "text-align: right; margin-bottom: 15px;",  # 修改后的部分
-                          downloadButton("download_compareRhythms",
-                                         "Download Results",
-                                         style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
-                        ),
-                        withSpinner(DTOutput("compareRhythms_result"), type = 4, color = "#3498db")
+                          style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                          icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                          h4("Ready to Analyze", style = "color: #6c757d;"),
+                          p("Click the 'Run diffCircadian Analysis' button to start", style = "color: #6c757d;")
+                        )
                       )
                     ),
                     
-                    # 分类统计和可视化
-                    box(
-                      title = tagList(icon("chart-pie"), "Classification Summary"),
-                      status = "warning",
-                      solidHeader = TRUE,
-                      width = 12,
-                      collapsible = TRUE,
-                      collapsed = FALSE,
-                      style = "margin-top: 20px;",
-                      tabsetPanel(
-                        type = "tabs",
-                        tabPanel(
-                          tagList(icon("table"), "Summary Table"),
-                          div(
-                            style = "padding: 20px;",
-                            withSpinner(tableOutput("compareRhythms_category"), type = 4, color = "#3498db")
-                          )
-                        ),
-                        tabPanel(
-                          tagList(icon("chart-pie"), "Pie Chart"),
-                          div(
-                            style = "padding: 20px; text-align: center;",
-                            withSpinner(plotlyOutput("category_pie_chart"), type = 4, color = "#3498db")
-                          )
-                        ),
-                        tabPanel(
-                          tagList(icon("chart-bar"), "Bar Plot"),
-                          div(
-                            style = "padding: 20px;",
-                            withSpinner(plotlyOutput("category_bar_plot"), type = 4, color = "#3498db")
+                    # 右侧结果展示
+                    conditionalPanel(
+                      condition = "input.run_diffcircadian > 0",
+                      box(
+                        title = tagList(icon("table"), "Analysis Results"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = FALSE,
+                        div(
+                          style = "padding: 20px;",
+                          fluidRow(
+                            column(
+                              width = 12,
+                              div(
+                                style = "text-align: right; margin-bottom: 15px;",
+                                downloadButton("download_diffcircadian",
+                                               "Download Results",
+                                               style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                              ),
+                              withSpinner(DTOutput("diffcircadian_result"), type = 4, color = "#3498db")
+                            )
                           )
                         )
                       )
                     )
                   )
                 )
-              )
-      ),
-      #----------"dryR"的展示栏---------
-      tabItem(tabName = "dryR",
-              uiOutput("dryR_text"),
-              
-              fluidRow(
-                # 左侧参数设置
-                column(
-                  width = 4,
-                  box(
-                    title = tagList(icon("cogs"), "Analysis Settings"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    collapsed = FALSE,
-                    div(
-                      style = "padding: 20px;",
-                      
-                      # 数据类型选择
-                      pickerInput("data_type",
-                                  tagList(icon("database"), "Data Type"),
-                                  choices = c(
-                                    "Count Data" = "count",
-                                    "Normal Distribution" = "normal"
-                                  ),
-                                  selected = "normal",
-                                  options = pickerOptions(
-                                    container = "body",
-                                    style = "btn-primary"
-                                  ),
-                                  width = "100%"),
-                      
-                      # 运行按钮
-                      div(
-                        style = "text-align: center; margin-top: 20px;",
-                        actionButton("run_dryR",
-                                     tagList(icon("play-circle"), "Run dryR Analysis"),
-                                     style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
-                      )
-                    )
-                  )
-                ),
+        ),
+        
+        #---------"DiffcircaPipeline"的展示栏----------
+        tabItem(tabName = "DiffcircaPipeline",
+                uiOutput("DiffcircaPipeline_text"),
                 
-                # 右侧结果展示
-                column(
-                  width = 8,
-                  # 运行按钮响应区域
-                  div(
-                    style = "text-align: center; margin: 20px 0;",
-                    conditionalPanel(
-                      condition = "!input.run_dryR > 0",
-                      div(
-                        style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
-                        icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                        h4("Ready to Analyze", style = "color: #6c757d;"),
-                        p("Click the 'Run dryR Analysis' button to start", style = "color: #6c757d;")
-                      )
-                    )
-                  ),
-                  
-                  conditionalPanel(
-                    condition = "input.run_dryR > 0",
+                fluidRow(
+                  # 左侧参数设置
+                  column(
+                    width = 4,
                     box(
-                      title = tagList(icon("chart-bar"), "Analysis Results"),
-                      status = "success",
+                      title = tagList(icon("cogs"), "Analysis Settings"),
+                      status = "primary",
                       solidHeader = TRUE,
                       width = 12,
                       collapsible = TRUE,
                       collapsed = FALSE,
                       div(
                         style = "padding: 20px;",
-                        div(
-                          style = "text-align: right; margin-bottom: 15px;",
-                          downloadButton("download_dryR",
-                                         "Download Results",
-                                         style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                        
+                        # 方法选择
+                        pickerInput("DiffcircaPipeline_method",
+                                    tagList(icon("project-diagram"), "Statistical Method"),
+                                    choices = c("Sidak_FS" = "Sidak_FS", 
+                                                "Sidak_BS" = "Sidak_BS", 
+                                                "VDA" = "VDA",
+                                                "AWFisher" = "AWFisher"),
+                                    selected = "Sidak_FS",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      style = "btn-primary"
+                                    ),
+                                    width = "100%"),
+                        
+                        # # 振幅阈值
+                        # numericInput("amp.cutoff", 
+                        #              tagList(icon("chart-line"), "Minimum Amplitude (log₂)"),
+                        #              value = 0, 
+                        #              min = 0,
+                        #              width = "100%"),
+                        
+                        # 显著性水平
+                        fluidRow(
+                          column(
+                            width = 6,
+                            sliderInput("alpha",#判断单组节律，从而决定TOJR的结果
+                                        tagList(icon("balance-scale"), "TOJR Threshold"),
+                                        min = 0, max = 1, value = 0.05, step = 0.01,
+                                        width = "100%")
+                          ),
+                          column(
+                            width = 6,
+                            sliderInput("alpha.FDR",##判断单组节律，从而决定TOJR.FDR的结果
+                                        tagList(icon("filter"), "TOJR.FDR Threshold"),
+                                        min = 0, max = 1, value = 0.05, step = 0.01,
+                                        width = "100%")
+                          )
                         ),
-                        withSpinner(DTOutput("dryR_result"), type = 4, color = "#3498db")
+                        
+                        # 参数选择
+                        pickerInput("Par",
+                                    tagList(icon("calculator"), "Parameters to Calculate"),
+                                    choices = c("Amplitude" = "A", 
+                                                "Phase" = "phase", 
+                                                "Mesor" = "M",
+                                                "Amplitude & Phase" = "A&phase",
+                                                "Amplitude & phase & M" = "A&phase&M"),
+                                    selected = "A&phase&M",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      actionsBox = TRUE,
+                                      selectedTextFormat = "count > 2"
+                                    ),
+                                    multiple = FALSE,#单选
+                                    width = "100%"),
+                        
+                        # 分类类型选择
+                        pickerInput("TOJR",
+                                    tagList(icon("sitemap"), "Classification Type"),
+                                    choices = c(
+                                      "Raw Classification (TOJR)" = "DCP_result$rhythm.joint$TOJR",
+                                      "FDR-adjusted Classification (TOJR.FDR)" = "DCP_result$rhythm.joint$TOJR.FDR"),
+                                    selected = "DCP_result$rhythm.joint$TOJR",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      style = "btn-primary"
+                                    ),
+                                    width = "100%"),
+                        
+                        # 参数说明
+                        hr(),
+                        div(
+                          style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 15px;",
+                          h5(icon("lightbulb"), "Parameter Guidance:", style = "color: #3498db; margin-top: 0;"),
+                          tags$ul(
+                            style = "padding-left: 20px; margin-bottom: 0;",
+                            tags$li(strong("Sidak_FS/BS:"), "Selective sequential model selection with Sidak-adjusted p-values, offering improved Type I error control compared to other methods."),
+                            tags$li(strong("VDA:"), "Venn Diagram Analysis."),
+                            tags$li(strong("AWFisher:"), "Adaptively Weighted Fisher's method."),
+                            tags$li(strong("TOJR Threshold (α):"), "Unadjusted p-value threshold for determining rhythmicity in each group, which is used to classify genes into TOJR (unadjusted)."),
+                            tags$li(strong("TOJR.FDR Threshold (αFDR):"), "FDR-adjusted p-value threshold for determining rhythmicity in each group, which is used to classify genes into TOJR.FDR (FDR-adjusted)."),
+                            tags$li(strong("Classification Type:"), "The classification of genes into four types of joint rhythmicity (TOJR/TOJR.FDR). This classification determines which biomarkers will undergo Fitness Test and Parameter Test.")
+                          )
+                        ),
+                        
+                        # 运行按钮
+                        div(
+                          style = "text-align: center; margin-top: 20px;",
+                          actionButton("run_DiffcircaPipeline",
+                                       tagList(icon("play-circle"), "Run DiffcircaPipeline Analysis"),
+                                       style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
+                        )
+                      )
+                    )
+                  ),
+                  
+                  # 右侧结果展示
+                  column(
+                    width = 8,
+                    # 运行按钮响应区域
+                    div(
+                      style = "text-align: center; margin: 20px 0;",
+                      conditionalPanel(
+                        condition = "!input.run_DiffcircaPipeline > 0",
+                        div(
+                          style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                          icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                          h4("Ready to Analyze", style = "color: #6c757d;"),
+                          p("Click the 'Run DiffcircaPipeline Analysis' button to start", style = "color: #6c757d;")
+                        )
                       )
                     ),
-                    # 分类统计和可视化
-                    box(
-                      title = tagList(icon("chart-pie"), "Classification Summary"),
-                      status = "warning",
-                      solidHeader = TRUE,
-                      width = 12,
-                      collapsible = TRUE,
-                      collapsed = FALSE,
-                      style = "margin-top: 20px;",
-                      tabsetPanel(
-                        type = "tabs",
-                        tabPanel(
-                          tagList(icon("table"), "Summary Table"),
+                    
+                    conditionalPanel(
+                      condition = "input.run_DiffcircaPipeline > 0",
+                      # 主要结果表格
+                      box(
+                        title = tagList(icon("table"), "Analysis Results"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        div(
+                          style = "padding: 20px;",
                           div(
-                            style = "padding: 20px;",
-                            withSpinner(tableOutput("dryR_category"), type = 4, color = "#3498db")
-                          )
-                        ),
-                        tabPanel(
-                          tagList(icon("chart-pie"), "Pie Chart"),
-                          div(
-                            style = "padding: 20px; text-align: center;",
-                            withSpinner(plotlyOutput("dryR_pie_chart"), type = 4, color = "#3498db")
-                          )
-                        ),
-                        tabPanel(
-                          tagList(icon("chart-bar"), "Bar Plot"),
-                          div(
-                            style = "padding: 20px;",
-                            withSpinner(plotlyOutput("dryR_bar_plot"), type = 4, color = "#3498db")
+                            style = "text-align: right; margin-bottom: 15px;",
+                            downloadButton("download_DiffcircaPipeline",
+                                           "Download Results",
+                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          ),
+                          withSpinner(DTOutput("DiffcircaPipeline_result"), type = 4, color = "#3498db")
+                        )
+                      ),
+                      
+                      # 分类统计和可视化
+                      box(
+                        title = tagList(icon("chart-pie"), "Classification Summary"),
+                        status = "warning",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        style = "margin-top: 20px;",
+                        tabsetPanel(
+                          type = "tabs",
+                          tabPanel(
+                            tagList(icon("table"), "Summary Table"),
+                            div(
+                              style = "padding: 20px;",
+                              withSpinner(tableOutput("DiffcircaPipeline_category"), type = 4, color = "#3498db")
+                            )
+                          ),
+                          tabPanel(
+                            tagList(icon("chart-pie"), "Pie Chart"),
+                            div(
+                              style = "padding: 20px; text-align: center;",
+                              withSpinner(plotlyOutput("DiffcircaPipeline_pie_chart"), type = 4, color = "#3498db")
+                            )
+                          ),
+                          tabPanel(
+                            tagList(icon("chart-bar"), "Bar Plot"),
+                            div(
+                              style = "padding: 20px;",
+                              withSpinner(plotlyOutput("DiffcircaPipeline_bar_plot"), type = 4, color = "#3498db")
+                            )
                           )
                         )
                       )
                     )
                   )
                 )
-              )
-      ),
-      #--------"Summary"的展示栏----------
-      tabItem(tabName = "Summary",
-              fluidRow(
-                ###=====左侧 基因列表======
-                column(
-                  width = 3,
-                  #背景
-                  box(
-                    title = tagList(icon("list"), "Gene List"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    height = "920px",
-                    div(
-                      style = "padding: 15px;",
-                      h4(textOutput("geneListTitle"), style = "margin-top: 0; margin-bottom: 15px; color: #2c3e50;"),# 动态标题
-                      
+        ),
+        #---------"comapreRhythms"的展示栏-----------
+        tabItem(tabName = "compareRhythms",
+                uiOutput("compareRhythms_text"),
+                
+                fluidRow(
+                  # 左侧参数设置
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("cogs"), "Analysis Settings"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      collapsed = FALSE,
                       div(
-                        style = "margin-bottom: 15px;",
+                        style = "padding: 20px;",
+                        
+                        # 方法选择
+                        pickerInput("compareRhythms_method",
+                                    tagList(icon("project-diagram"), "Analysis Method"),
+                                    choices = c(
+                                      "Model Selection" = "mod_sel",
+                                      "DODR" = "dodr",
+                                      "Limma" = "limma",
+                                      "Voom" = "voom",
+                                      "DESeq2" = "deseq2",
+                                      "EdgeR" = "edger",
+                                      "Cosinor" = "cosinor"
+                                    ),
+                                    selected = "mod_sel",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      style = "btn-primary"
+                                    ),
+                                    width = "100%"),
+                        
+                        # 分类开关
                         div(
-                          style = "display: flex; width: 100%;",
-                          tags$span(
-                            style = "display: flex; align-items: center; justify-content: center; width: 40px; background-color: #e9ecef; border: 1px solid #ced4da; border-right: none; border-top-left-radius: 6px; border-bottom-left-radius: 6px;",
-                            icon("search", style = "color: #6c757d;")
-                          ),
-                          tags$input(
-                            id = "Search",
-                            type = "text",
-                            class = "form-control",
-                            placeholder = "Search genes...",
-                            style = "border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: none;"
+                          style = "margin: 15px 0;",
+                          switchButton("just_classify", 
+                                       "Classification Only (No Parameter Fitting)", 
+                                       value = FALSE, 
+                                       col = "GB", 
+                                       type = "YN")
+                        ),
+                        
+                        # 模型选择参数（仅当选择mod_sel时显示）
+                        conditionalPanel(
+                          condition = "input.compareRhythms_method == 'mod_sel'",
+                          hr(),
+                          h5(icon("sliders-h"), "Model Selection Parameters:", style = "color: #3498db; margin-top: 10px;"),
+                          pickerInput("criterion",
+                                      tagList(icon("check-circle"), "Selection Criterion"),
+                                      choices = c("BIC" = "bic", "AIC" = "aic"),
+                                      selected = "bic",
+                                      width = "100%"),
+                          sliderInput("schwarz_wt_cutoff", 
+                                      tagList(icon("weight"), "Model Confidence Cutoff"),
+                                      min = 0, max = 1, value = 0, step = 0.05,
+                                      width = "100%")
+                        ),
+                        
+                        # 假设检验参数（其他方法时显示）
+                        conditionalPanel(
+                          condition = "['dodr','limma','voom','deseq2','edger','cosinor'].includes(input.compareRhythms_method)",
+                          hr(),
+                          h5(icon("flask"), "Hypothesis Testing Parameters:", style = "color: #3498db; margin-top: 10px;"),
+                          fluidRow(
+                            column(
+                              width = 6,
+                              sliderInput("rhythm_fdr", 
+                                          tagList(icon("wave-square"), "Rhythm FDR"),
+                                          min = 0, max = 1, value = 0.05, step = 0.01,
+                                          width = "100%")
+                            ),
+                            column(
+                              width = 6,
+                              sliderInput("compare_fdr", 
+                                          tagList(icon("exchange-alt"), "Comparison FDR"),
+                                          min = 0, max = 1, value = 0.05, step = 0.01,
+                                          width = "100%")
+                            )
                           )
+                        ),
+                        
+                        # 额外参数（特定方法时显示）
+                        conditionalPanel(
+                          condition = "['limma','voom','deseq2','edger'].includes(input.compareRhythms_method)",
+                          div(
+                            style = "margin: 15px 0;",
+                            switchButton("just_rhythms", 
+                                         "Analyze Rhythms Only (No Expression)", 
+                                         value = FALSE, 
+                                         col = "GB", 
+                                         type = "YN")
+                          )
+                        ),
+                        
+                        conditionalPanel(
+                          condition = "input.compareRhythms_method == 'voom'",
+                          div(
+                            style = "margin: 15px 0;",
+                            switchButton("outliers", 
+                                         "Outliers Removed", 
+                                         value = FALSE, 
+                                         col = "GB", 
+                                         type = "YN")
+                          )
+                        ),
+                        
+                        conditionalPanel(
+                          condition = "input.compareRhythms_method == 'cosinor'",
+                          div(
+                            style = "margin: 15px 0;",
+                            switchButton("longitudinal", 
+                                         "Repeated Measures", 
+                                         value = FALSE, 
+                                         col = "GB", 
+                                         type = "YN")
+                          )
+                        ),
+                        
+                        # 方法说明
+                        hr(),
+                        div(
+                          style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px; margin-top: 15px;",
+                          h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
+                          tags$ul(
+                            style = "padding-left: 20px; margin-bottom: 0;",
+                            tags$li(strong("Model Selection:"), "Flexible model comparison approach"),
+                            tags$li(strong("DODR/Limma:"), "For microarray/normalized data"),
+                            tags$li(strong("Voom/DESeq2/EdgeR:"), "For RNA-seq count data"),
+                            tags$li(strong("Cosinor:"), "Traditional cosine fitting approach")
+                          )
+                        ),
+                        
+                        # 运行按钮
+                        div(
+                          style = "text-align: center; margin-top: 20px;",
+                          actionButton("run_compareRhythms",
+                                       tagList(icon("play-circle"), "Run compareRhythms Analysis"),
+                                       style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
+                        )
+                      )
+                    )
+                  ),
+                  
+                  # 右侧结果展示
+                  column(
+                    width = 8,
+                    # 运行按钮响应区域
+                    div(
+                      style = "text-align: center; margin: 20px 0;",
+                      conditionalPanel(
+                        condition = "!input.run_compareRhythms > 0",
+                        div(
+                          style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                          icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                          h4("Ready to Analyze", style = "color: #6c757d;"),
+                          p("Click the 'Run compareRhythms Analysis' button to start", style = "color: #6c757d;")
+                        )
+                      )
+                    ),
+                    
+                    conditionalPanel(
+                      condition = "input.run_compareRhythms > 0",
+                      # 主要结果表格
+                      box(
+                        title = tagList(icon("table"), "Analysis Results"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        div(
+                          style = "padding: 20px;",
+                          div(
+                            style = "text-align: right; margin-bottom: 15px;",  # 修改后的部分
+                            downloadButton("download_compareRhythms",
+                                           "Download Results",
+                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          ),
+                          withSpinner(DTOutput("compareRhythms_result"), type = 4, color = "#3498db")
                         )
                       ),
                       
-                      
-                      div(
-                        style = "height: 750px; overflow-y: auto; position: relative;",
-                        # 当没有数据时显示提示信息
-                        conditionalPanel(
-                          condition = "!output.dataUploaded",
-                          div(
-                            style = "position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: #6c757d; width: 100%;",
-                            icon("upload", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
-                            h4("No Data Available", style = "color: #6c757d; margin-bottom: 10px;"),
-                            p("Please upload data in the 'Data Upload' page", style = "color: #6c757d; font-size: 14px;")
+                      # 分类统计和可视化
+                      box(
+                        title = tagList(icon("chart-pie"), "Classification Summary"),
+                        status = "warning",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        style = "margin-top: 20px;",
+                        tabsetPanel(
+                          type = "tabs",
+                          tabPanel(
+                            tagList(icon("table"), "Summary Table"),
+                            div(
+                              style = "padding: 20px;",
+                              withSpinner(tableOutput("compareRhythms_category"), type = 4, color = "#3498db")
+                            )
+                          ),
+                          tabPanel(
+                            tagList(icon("chart-pie"), "Pie Chart"),
+                            div(
+                              style = "padding: 20px; text-align: center;",
+                              withSpinner(plotlyOutput("category_pie_chart"), type = 4, color = "#3498db")
+                            )
+                          ),
+                          tabPanel(
+                            tagList(icon("chart-bar"), "Bar Plot"),
+                            div(
+                              style = "padding: 20px;",
+                              withSpinner(plotlyOutput("category_bar_plot"), type = 4, color = "#3498db")
+                            )
                           )
-                        ),
-                        # 当有数据时显示表格
-                        conditionalPanel(
-                          condition = "output.dataUploaded",
-                          withSpinner(DTOutput("geneListTable"), type = 4, color = "#3498db")# 基因列表表格输出
                         )
                       )
                     )
                   )
-                ),
+                )
+        ),
+        #----------"dryR"的展示栏---------
+        tabItem(tabName = "dryR",
+                uiOutput("dryR_text"),
                 
-                ###=====右侧 各个方法结果输出逻辑=======
-                column(
-                  width = 9,
-                  #方法运行状态和结果汇总
-                  # 方法运行状态 Box
-                  box(
-                    title = tagList(icon("check-circle"), "Method Run Status"),
-                    status = "info",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    div(
-                      style = "padding: 15px;",
-                      DTOutput("methodStatusTable")
+                fluidRow(
+                  # 左侧参数设置
+                  column(
+                    width = 4,
+                    box(
+                      title = tagList(icon("cogs"), "Analysis Settings"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      collapsed = FALSE,
+                      div(
+                        style = "padding: 20px;",
+                        
+                        # 数据类型选择
+                        pickerInput("data_type",
+                                    tagList(icon("database"), "Data Type"),
+                                    choices = c(
+                                      "Count Data" = "count",
+                                      "Normal Distribution" = "normal"
+                                    ),
+                                    selected = "normal",
+                                    options = pickerOptions(
+                                      container = "body",
+                                      style = "btn-primary"
+                                    ),
+                                    width = "100%"),
+                        
+                        # 运行按钮
+                        div(
+                          style = "text-align: center; margin-top: 20px;",
+                          actionButton("run_dryR",
+                                       tagList(icon("play-circle"), "Run dryR Analysis"),
+                                       style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
+                        )
+                      )
                     )
                   ),
-                  #绘制图
-                  box(
-                    title = tagList(icon("chart-line"), "Gene Expression Analysis"),
-                    status = "success",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    tabsetPanel(
-                      type = "tabs",
-                      id = "plotTabs",
-                      #第一页：折线图
-                      tabPanel( 
-                        tagList("Line Plot"),
+                  
+                  # 右侧结果展示
+                  column(
+                    width = 8,
+                    # 运行按钮响应区域
+                    div(
+                      style = "text-align: center; margin: 20px 0;",
+                      conditionalPanel(
+                        condition = "!input.run_dryR > 0",
+                        div(
+                          style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
+                          icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                          h4("Ready to Analyze", style = "color: #6c757d;"),
+                          p("Click the 'Run dryR Analysis' button to start", style = "color: #6c757d;")
+                        )
+                      )
+                    ),
+                    
+                    conditionalPanel(
+                      condition = "input.run_dryR > 0",
+                      box(
+                        title = tagList(icon("chart-bar"), "Analysis Results"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
                         div(
                           style = "padding: 20px;",
-                          # 下载按钮区域
-                          conditionalPanel(
-                            condition = "output.geneSelected",
+                          div(
+                            style = "text-align: right; margin-bottom: 15px;",
+                            downloadButton("download_dryR",
+                                           "Download Results",
+                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          ),
+                          withSpinner(DTOutput("dryR_result"), type = 4, color = "#3498db")
+                        )
+                      ),
+                      # 分类统计和可视化
+                      box(
+                        title = tagList(icon("chart-pie"), "Classification Summary"),
+                        status = "warning",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        collapsed = FALSE,
+                        style = "margin-top: 20px;",
+                        tabsetPanel(
+                          type = "tabs",
+                          tabPanel(
+                            tagList(icon("table"), "Summary Table"),
                             div(
-                              style = "text-align: right; margin-bottom: 15px;",
-                              downloadButton("download_line_plot", 
-                                             " Download Plot",
-                                             style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                              style = "padding: 20px;",
+                              withSpinner(tableOutput("dryR_category"), type = 4, color = "#3498db")
                             )
                           ),
-                          # 图表区域
-                          div(
-                            style = "text-align: center;",
-                            conditionalPanel(
-                              condition = "output.geneSelected",
-                              plotOutput("linePlot", height = "500px")
-                            ),
-                            conditionalPanel(
-                              condition = "!output.geneSelected",
-                              div(
-                                style = "padding: 100px 20px; color: #6c757d;",
-                                icon("mouse-pointer", "fa-3x"),
-                                h4("Select a gene to view expression plot"),
-                                p("Choose a gene from the list on the left")
-                              )
+                          tabPanel(
+                            tagList(icon("chart-pie"), "Pie Chart"),
+                            div(
+                              style = "padding: 20px; text-align: center;",
+                              withSpinner(plotlyOutput("dryR_pie_chart"), type = 4, color = "#3498db")
+                            )
+                          ),
+                          tabPanel(
+                            tagList(icon("chart-bar"), "Bar Plot"),
+                            div(
+                              style = "padding: 20px;",
+                              withSpinner(plotlyOutput("dryR_bar_plot"), type = 4, color = "#3498db")
                             )
                           )
                         )
-                      ),
-                      #第二页：曲线图
-                      tabPanel(
-                        tagList("Curve Plot"),
+                      )
+                    )
+                  )
+                )
+        ),
+        #--------"Summary"的展示栏----------
+        tabItem(tabName = "Summary",
+                fluidRow(
+                  ###=====左侧 基因列表======
+                  column(
+                    width = 3,
+                    #背景
+                    box(
+                      title = tagList(icon("list"), "Gene List"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      height = "920px",
+                      div(
+                        style = "padding: 15px;",
+                        h4(textOutput("geneListTitle"), style = "margin-top: 0; margin-bottom: 15px; color: #2c3e50;"),# 动态标题
+                        
                         div(
-                          style = "padding: 20px;",
-                          # 下载按钮区域
+                          style = "margin-bottom: 15px;",
+                          div(
+                            style = "display: flex; width: 100%;",
+                            tags$span(
+                              style = "display: flex; align-items: center; justify-content: center; width: 40px; background-color: #e9ecef; border: 1px solid #ced4da; border-right: none; border-top-left-radius: 6px; border-bottom-left-radius: 6px;",
+                              icon("search", style = "color: #6c757d;")
+                            ),
+                            tags$input(
+                              id = "Search",
+                              type = "text",
+                              class = "form-control",
+                              placeholder = "Search genes...",
+                              style = "border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: none;"
+                            )
+                          )
+                        ),
+                        
+                        
+                        div(
+                          style = "height: 750px; overflow-y: auto; position: relative;",
+                          # 当没有数据时显示提示信息
                           conditionalPanel(
-                            condition = "output.geneSelected",
+                            condition = "!output.dataUploaded",
                             div(
-                              style = "text-align: right; margin-bottom: 15px;",
-                              downloadButton("download_curve_plot", 
-                                             " Download Plot",
-                                             style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                              style = "position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: #6c757d; width: 100%;",
+                              icon("upload", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
+                              h4("No Data Available", style = "color: #6c757d; margin-bottom: 10px;"),
+                              p("Please upload data in the 'Data Upload' page", style = "color: #6c757d; font-size: 14px;")
                             )
                           ),
-                          # 图表区域
-                          div(
-                            style = "text-align: center;",
-                            conditionalPanel(
-                              condition = "output.geneSelected",
-                              plotOutput("curvePlot", height = "500px")
-                            ),
-                            conditionalPanel(
-                              condition = "!output.geneSelected",
-                              div(
-                                style = "padding: 100px 20px; color: #6c757d;",
-                                icon("mouse-pointer", "fa-3x"),
-                                h4("Select a gene to view curve fitting"),
-                                p("Choose a gene from the list on the left")
-                              )
-                            )
+                          # 当有数据时显示表格
+                          conditionalPanel(
+                            condition = "output.dataUploaded",
+                            withSpinner(DTOutput("geneListTable"), type = 4, color = "#3498db")# 基因列表表格输出
                           )
                         )
                       )
                     )
                   ),
                   
-                  # 基因结果
-                  box(
-                    title = tagList(icon("file-alt"), "Gene Results"),
-                    status = "primary",
-                    solidHeader = TRUE,
-                    width = 12,
-                    collapsible = TRUE,
-                    div(
-                      style = "padding: 20px; position: relative;",  # 添加 position: relative
-                      # 结果输出表格
-                      conditionalPanel(
-                        condition = "output.geneSelected",
-                        h4(textOutput("selectedGeneTitle"), style = "color: #2c3e50; margin-bottom: 20px;"),
-                        # 假设检验方法表格
-                        h5(tagList("Hypothesis Test Methods"), style = "color: #f39c12; margin-top: 20px;"),
-                        DTOutput("hypothesisTestTable"),
-                        # Meta-analysis结果 - 添加条件判断
-                        conditionalPanel(
-                          condition = "output.metaPvalueAvailable",
+                  ###=====右侧 各个方法结果输出逻辑=======
+                  column(
+                    width = 9,
+                    #方法运行状态和结果汇总
+                    # 方法运行状态 Box
+                    box(
+                      title = tagList(icon("check-circle"), "Method Run Status"),
+                      status = "info",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      div(
+                        style = "padding: 15px;",
+                        DTOutput("methodStatusTable")
+                      )
+                    ),
+                    #绘制图
+                    box(
+                      title = tagList(icon("chart-line"), "Gene Expression Analysis"),
+                      status = "success",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      tabsetPanel(
+                        type = "tabs",
+                        id = "plotTabs",
+                        #第一页：折线图
+                        tabPanel( 
+                          tagList("Line Plot"),
                           div(
-                            style = "margin-top: 20px; display: flex; align-items: center;",
-                            h5(tagList("Meta p-value (5 methods combined):"), 
-                               style = "color: #f39c12; margin: 0; margin-right: 10px;"),
+                            style = "padding: 20px;",
+                            # 下载按钮区域
+                            conditionalPanel(
+                              condition = "output.geneSelected",
+                              div(
+                                style = "text-align: right; margin-bottom: 15px;",
+                                downloadButton("download_line_plot", 
+                                               " Download Plot",
+                                               style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                              )
+                            ),
+                            # 图表区域
                             div(
-                              style = "font-size: 18px; font-weight: 600; color: #e74c3c;",
-                              textOutput("metaPvalueDisplay")
+                              style = "text-align: center;",
+                              conditionalPanel(
+                                condition = "output.geneSelected",
+                                plotOutput("linePlot", height = "500px")
+                              ),
+                              conditionalPanel(
+                                condition = "!output.geneSelected",
+                                div(
+                                  style = "padding: 100px 20px; color: #6c757d;",
+                                  icon("mouse-pointer", "fa-3x"),
+                                  h4("Select a gene to view expression plot"),
+                                  p("Choose a gene from the list on the left")
+                                )
+                              )
                             )
                           )
                         ),
-                        # 模型选择方法表格
-                        h5(tagList("Model Selection Methods"), style = "color: #3498db; margin-top: 30px;"),
-                        DTOutput("modelSelectionTable")
-                      ),
-                      conditionalPanel(
-                        condition = "!output.geneSelected",
-                        div(
-                          style = "text-align: center; padding: 50px 20px; color: #6c757d;",
-                          icon("dna", "fa-3x"),
-                          h4("No gene selected"),
-                          p("Please select a gene from the list to view detailed results")
-                        ))))
+                        #第二页：曲线图
+                        tabPanel(
+                          tagList("Curve Plot"),
+                          div(
+                            style = "padding: 20px;",
+                            # 下载按钮区域
+                            conditionalPanel(
+                              condition = "output.geneSelected",
+                              div(
+                                style = "text-align: right; margin-bottom: 15px;",
+                                downloadButton("download_curve_plot", 
+                                               " Download Plot",
+                                               style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                              )
+                            ),
+                            # 图表区域
+                            div(
+                              style = "text-align: center;",
+                              conditionalPanel(
+                                condition = "output.geneSelected",
+                                plotOutput("curvePlot", height = "500px")
+                              ),
+                              conditionalPanel(
+                                condition = "!output.geneSelected",
+                                div(
+                                  style = "padding: 100px 20px; color: #6c757d;",
+                                  icon("mouse-pointer", "fa-3x"),
+                                  h4("Select a gene to view curve fitting"),
+                                  p("Choose a gene from the list on the left")
+                                )
+                              )
+                            )
+                          )
+                        )
+                      )
+                    ),
+                    
+                    # 基因结果
+                    box(
+                      title = tagList(icon("file-alt"), "Gene Results"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      collapsible = TRUE,
+                      div(
+                        style = "padding: 20px; position: relative;",  # 添加 position: relative
+                        # 结果输出表格
+                        conditionalPanel(
+                          condition = "output.geneSelected",
+                          h4(textOutput("selectedGeneTitle"), style = "color: #2c3e50; margin-bottom: 20px;"),
+                          # 假设检验方法表格
+                          h5(tagList("Hypothesis Test Methods"), style = "color: #f39c12; margin-top: 20px;"),
+                          DTOutput("hypothesisTestTable"),
+                          # Meta-analysis结果 - 添加条件判断
+                          conditionalPanel(
+                            condition = "output.metaPvalueAvailable",
+                            div(
+                              style = "margin-top: 20px; display: flex; align-items: center;",
+                              h5(tagList("Meta p-value (5 methods combined):"), 
+                                 style = "color: #f39c12; margin: 0; margin-right: 10px;"),
+                              div(
+                                style = "font-size: 18px; font-weight: 600; color: #e74c3c;",
+                                textOutput("metaPvalueDisplay")
+                              )
+                            )
+                          ),
+                          # 模型选择方法表格
+                          h5(tagList("Model Selection Methods"), style = "color: #3498db; margin-top: 30px;"),
+                          DTOutput("modelSelectionTable")
+                        ),
+                        conditionalPanel(
+                          condition = "!output.geneSelected",
+                          div(
+                            style = "text-align: center; padding: 50px 20px; color: #6c757d;",
+                            icon("dna", "fa-3x"),
+                            h4("No gene selected"),
+                            p("Please select a gene from the list to view detailed results")
+                          ))))
+                  )
                 )
-              )
-      )))))
+        )))))
 
 
 ##############################################
@@ -1877,7 +1872,7 @@ server <- function(input, output) {
         backgroundColor = '#f8f9fa'
       )
   })
- 
+  
   #=======server-summary部分=========
   #----------Summary基因列表展示----
   # 动态生成表格标题（包含基因总数）
@@ -2287,7 +2282,7 @@ server <- function(input, output) {
     if (isTRUE(rv$run_status$circacompare) && !is.null(rv$results$circacompare)) {
       circacompare_data <- rv$results$circacompare
       gene_row <- circacompare_data[circacompare_data$gene_id == gene, ,drop = FALSE] #geneid在第一列
-
+      
       if (nrow(gene_row) > 0) {
         # 提取三个p值指标
         p_amp <- if ("p.value_diff_amp" %in% names(gene_row)) {
