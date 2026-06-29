@@ -51,11 +51,11 @@ tutorial_tab <- tabItem(
             h3("Step 2: Method Selection", style = "color:#27ae60; font-weight:600;"),
             p(
               "Users can select the corresponding algorithm in the Method Selection interface. ",
-              "Taking LimoRhyde as an example, after clicking “LimoRhyde”, the page displays the method description area and the Analysis Settings area. ",
-              "The method description introduces the basic principle and function of the algorithm. ",
-              "LimoRhyde evaluates whether rhythmic changes exist between different conditions, while LimoRhyde2 further estimates differences in rhythm-related parameters, including Mesor, Amplitude, and Phase. ",
-              "The system integrates the results of both methods and outputs complete rhythmic statistics to identify genes with altered rhythmic patterns. ",
-              "After parameter configuration, users can click the “Run” button to start the analysis."
+              "Taking DiffCircaPipeline as an example, after clicking 'DiffCircaPipeline', the page displays the method description area, the Analysis Settings area, and the real-time sample metadata overview panel in the lower left corner. ",
+              "The method description introduces the three-stage analytical framework of the algorithm: TOJR Classification (categorizing biomarkers into four dynamic rhythm types: RhyI, RhyII, RhyBoth, or Arrhy), Fitness Test (evaluating rhythm fitness quality), and Parameter Test (quantifying specific variations in phase, amplitude, and MESOR). ",
+              "In the Analysis Settings area, users can fine-tune critical parameters based on their specific statistical stringency requirements, including selecting the baseline Statistical Method (e.g., Sidak_FS/BS, VDA, or AWFisher) and setting thresholds for the TOJR Threshold (alpha) and TOJR.FDR Threshold (alpha FDR). ",
+              "Users can also configure the target Parameters to Calculate and choose the preferred Classification Type from the drop-down menus. ",
+              "After parameter configuration, users can click the 'Run DiffCircaPipeline Analysis' button to start the analysis."
             ),
             tags$img(
               src = "4-5.png",

@@ -5,6 +5,6 @@ account: omicsai
 server: shinyapps.io
 hostUrl: https://api.shinyapps.io/v1
 appId: 16422650
-bundleId: 11682314
+bundleId: 11734306
 url: https://omicsai.shinyapps.io/diffrhyshiny/
 version: 1

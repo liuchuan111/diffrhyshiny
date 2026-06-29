@@ -117,7 +117,7 @@ ui <- tagList(
         menuItem("LimoRhyde", tabName = "LimoRhyde",icon = icon("ruler-combined")),
         menuItem("CircaCompare", tabName = "CircaCompare", icon = icon("exchange-alt")),
         menuItem("diffCircadian", tabName = "diffCircadian", icon = icon("cogs")),
-        menuItem("DiffcircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
+        menuItem("DiffCircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
         menuItem("compareRhythms", tabName = "compareRhythms", icon = icon("sitemap")),
         menuItem("dryR", tabName = "dryR", icon = icon("chart-bar")),
         hr(class="sidebarsplitter"), #界限
@@ -431,21 +431,21 @@ ui <- tagList(
                           style = "padding-left: 20px; margin-bottom: 20px; line-height: 1.6;",
                           
                           tags$li(
-                            strong("Handling missing data:"), "DiffcircaPipeline",
+                            strong("Handling missing data:"), "DiffCircaPipeline",
                             tags$br(),
                             tags$small(style = "color: #666;", "Optimized for irregular sampling or missing observations.")
                           ),
                           
                           tags$li(
                             style = "margin-top: 10px;",
-                            strong("Detailed parametric characterization:"), "DiffcircaPipeline, diffCircadian, CircaCompare",
+                            strong("Detailed parametric characterization:"), "DiffCircaPipeline, diffCircadian, CircaCompare",
                             tags$br(),
                             tags$small(style = "color: #666;", "Quantifies specific changes in Amplitude, Phase, and Mesor.")
                           ),
                           
                           tags$li(
                             style = "margin-top: 10px;",
-                            strong("Rhythmicity pattern categorization:"), "DiffcircaPipeline, compareRhythms, dryR",
+                            strong("Rhythmicity pattern categorization:"), "DiffCircaPipeline, compareRhythms, dryR",
                             tags$br(),
                             tags$small(style = "color: #666;", "Classifies genes into biological categories like gain or loss of rhythm.")
                           ),
@@ -473,9 +473,9 @@ ui <- tagList(
                         )
                         # tags$ul(
                         #   style = "padding-left: 20px; margin-bottom: 20px;",
-                        #   tags$li(strong("Handling missing data:"), "DiffcircaPipeline"),
-                        #   tags$li(strong("Detailed parametric characterization:"), "DiffcircaPipeline, diffCircadian, CircaCompare"),
-                        #   tags$li(strong("Rhythmicity pattern categorization:"), "DiffcircaPipeline, compareRhythms, dryR"),
+                        #   tags$li(strong("Handling missing data:"), "DiffCircaPipeline"),
+                        #   tags$li(strong("Detailed parametric characterization:"), "DiffCircaPipeline, diffCircadian, CircaCompare"),
+                        #   tags$li(strong("Rhythmicity pattern categorization:"), "DiffCircaPipeline, compareRhythms, dryR"),
                         #   tags$li(strong("Multiple group comparisons:"), "dryR"),
                         #   tags$li(strong("Resilience to noise:"), "DODR, LimoRhyde"),
                         #   tags$li(strong("Longitudinal & repeated measures:"), "compareRhythms")
@@ -975,7 +975,7 @@ ui <- tagList(
                 )
         ),
         
-        #---------"DiffcircaPipeline"的展示栏----------
+        #---------"DiffCircaPipeline"的展示栏----------
         tabItem(tabName = "DiffcircaPipeline",
                 uiOutput("DiffcircaPipeline_text"),
                 
@@ -1082,7 +1082,7 @@ ui <- tagList(
                         div(
                           style = "text-align: center; margin-top: 20px;",
                           actionButton("run_DiffcircaPipeline",
-                                       tagList(icon("play-circle"), "Run DiffcircaPipeline Analysis"),
+                                       tagList(icon("play-circle"), "Run DiffCircaPipeline Analysis"),
                                        style = "width: 100%; padding: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 6px;")
                         )
                       )
@@ -1101,7 +1101,7 @@ ui <- tagList(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
                           h4("Ready to Analyze", style = "color: #6c757d;"),
-                          p("Click the 'Run DiffcircaPipeline Analysis' button to start", style = "color: #6c757d;")
+                          p("Click the 'Run DiffCircaPipeline Analysis' button to start", style = "color: #6c757d;")
                         )
                       )
                     ),
@@ -1821,7 +1821,7 @@ server <- function(input, output) {
   # 创建方法对比表格数据
   methods_comparison_data <- data.frame(
     Method = c("DODR", "LimoRhyde", "CircaCompare", "diffCircadian", 
-               "DiffcircaPipeline", "dryR", "compareRhythms"),
+               "DiffCircaPipeline", "dryR", "compareRhythms"),
     `Input` = c("Normalized", "Normalized", 
                 "Normalized", "Normalized", "Normalized", "Normalized / Raw count", 
                 "Normalized / Raw Count"),
@@ -1953,7 +1953,7 @@ server <- function(input, output) {
   # --------显示方法运行状态表格------
   output$methodStatusTable <- renderDT({
     status_df <- data.frame(
-      Method = c("DODR", "LimoRhyde", "CircaCompare", "diffCircadian", "DiffcircaPipeline", "compareRhythms", "dryR"),
+      Method = c("DODR", "LimoRhyde", "CircaCompare", "diffCircadian", "DiffCircaPipeline", "compareRhythms", "dryR"),
       Status = c(
         ifelse(isTRUE(rv$run_status$DODR), "✓ Completed", "✗ Not run"),
         ifelse(isTRUE(rv$run_status$LimoRhyde), "✓ Completed", "✗ Not run"),
@@ -2482,7 +2482,7 @@ server <- function(input, output) {
           }
           
           hypothesis_test_list[["DiffcircaPipeline"]] <- data.frame(
-            Method = "DiffcircaPipeline",
+            Method = "DiffCircaPipeline",
             p.diff_amp = p_amp,
             p.diff_phase = p_phase,
             p.diff_mesor = p_mesor,
@@ -2708,9 +2708,9 @@ server <- function(input, output) {
   output$DiffcircaPipeline_text <- renderUI({
     HTML(paste0("
   <div style='", ui_box_style, "'>
-    <div style='", ui_title_style, "'>Welcome to use DiffcircaPipeline!</div>
+    <div style='", ui_title_style, "'>Welcome to use DiffCircaPipeline!</div>
     <div style='", ui_text_style, "'>
-      <p>The <b>DiffcircaPipeline</b> method returns three main results:</p>
+      <p>The <b>DiffCircaPipeline</b> method returns three main results:</p>
       <ul style='margin-left:18px;'>
         <li><b>TOJR Classification:</b> Each biomarker is categorized into one of four temporal rhythm types (TORs):<br>
           &nbsp;&nbsp;① <b>RhyI</b> – rhythmic only in Group I<br>
@@ -2950,7 +2950,7 @@ server <- function(input, output) {
   # 下载DiffcircaPipeline结果表格
   output$download_DiffcircaPipeline <- downloadHandler(
     filename = function() {
-      paste0("DiffcircaPipeline_results_", Sys.Date(), ".csv")
+      paste0("DiffCircaPipeline_results_", Sys.Date(), ".csv")
     },
     content = function(file) {
       req(DiffcircaPipeline_res())
@@ -3039,7 +3039,7 @@ server <- function(input, output) {
       )
       p <- p %>% layout(
         title = list(
-          text = "Rhythmic Pattern Classification (DiffcircaPipeline)",
+          text = "Rhythmic Pattern Classification (DiffCircaPipeline)",
           font = list(size = 18, color = '#2c3e50'),
           y = 0.95
         ),
@@ -3128,7 +3128,7 @@ server <- function(input, output) {
       )
       p <- p %>% layout(
         title = list(
-          text = paste0("<b>Rhythmic Pattern Classification (DiffcircaPipeline)</b><br>",
+          text = paste0("<b>Rhythmic Pattern Classification (DiffCircaPipeline)</b><br>",
                         "<span style='font-size:12px; color:#7f8c8d'>Total: ", total_genes, " genes</span>"),
           y = 0.95,
           x = 0.05,
