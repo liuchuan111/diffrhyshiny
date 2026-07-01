@@ -158,22 +158,25 @@ run_meta_p <- function(selected_gene, input_data,
   }
   
   z_mat <- apply(p_matrix_complete, 2, p_to_z)
-  cor_mat <- cor(z_mat, method = "pearson")
   
-  # 提取选定基因可用的方法的相关性子矩阵
+  # 提取选定基因可用的方法
   valid_pvals <- unlist(gene_pvals)
-  available_methods <- intersect(names(gene_pvals), colnames(cor_mat))
+  available_methods <- intersect(names(gene_pvals), colnames(z_mat))
   
   if (length(available_methods) < 2) {
     return(NA)
   }
   
-  valid_cor_mat <- cor_mat[available_methods, available_methods, drop = FALSE]
   valid_pvals_subset <- valid_pvals[available_methods]
+  
+  # kostsMethod需要的是原始数据矩阵（行=方法，列=基因），
+  # 函数内部会自行计算方法间的相关性并用Kost多项式拟合协方差，
+  # 不能传入预先计算好的相关系数矩阵
+  data_mat_for_kost <- t(z_mat[, available_methods, drop = FALSE])
   
   # 使用kosts方法计算综合p值
   tryCatch({
-    meta_pvalue <- kostsMethod(valid_cor_mat, valid_pvals_subset, extra_info = FALSE)
+    meta_pvalue <- kostsMethod(data_mat_for_kost, valid_pvals_subset, extra_info = FALSE)
     return(meta_pvalue)
   }, error = function(e) {
     # 备选方案：使用Fisher方法
