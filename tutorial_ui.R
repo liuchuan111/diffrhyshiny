@@ -188,7 +188,7 @@ tutorial_tab <- tabItem(
             
             p(
               "To further improve reliability, the platform integrates significance information from multiple hypothesis-testing methods using ",
-              tags$strong("Empirical Brown’s Method (EBM)"),
+              tags$strong("Kost's Method"),
               ", generating a combined p-value for comprehensive differential rhythmicity identification."
             ),
             

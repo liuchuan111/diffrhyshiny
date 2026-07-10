@@ -1685,7 +1685,7 @@ ui <- tagList(
                             condition = "output.metaPvalueAvailable",
                             div(
                               style = "margin-top: 20px; display: flex; align-items: center;",
-                              h5(tagList("Meta p-value (5 methods combined):"), 
+                              h5(tagList("Meta p-value (multiple methods combined):"), 
                                  style = "color: #f39c12; margin: 0; margin-right: 10px;"),
                               div(
                                 style = "font-size: 18px; font-weight: 600; color: #e74c3c;",
@@ -1704,7 +1704,29 @@ ui <- tagList(
                             icon("dna", "fa-3x"),
                             h4("No gene selected"),
                             p("Please select a gene from the list to view detailed results")
-                          ))))
+                          )))),
+                    # 批量 meta-pvalue 结果下载 Box（放在整个页面最底部）
+                    conditionalPanel(
+                      condition = "output.metaPAllResultsAvailable",
+                      box(
+                        title = tagList(icon("download"), "Meta p-value Download"),
+                        status = "success",
+                        solidHeader = TRUE,
+                        width = 12,
+                        collapsible = TRUE,
+                        div(
+                          style = "padding: 15px;",
+                          p("Download meta p-values and method-specific p-values for all genes.",
+                            style = "color: #6c757d; margin-bottom: 10px;"),
+                          div(
+                            style = "text-align: left;",
+                            downloadButton("download_meta_p_all",
+                                           " Download Meta p-value Table",
+                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          )
+                        )
+                      )
+                    )
                   )
                 )
         )))))
@@ -1718,7 +1740,8 @@ server <- function(input, output) {
     data = NULL,
     results = list(),      # 存储所有方法的结果数据框
     run_status = list(),   # 存储运行状态
-    selected_gene = NULL  # 存储当前选中的基因
+    selected_gene = NULL,  # 存储当前选中的基因
+    meta_p_all_results = NULL  # 批量计算的所有基因 meta-P 结果
   )  
   
   # 数据上传模块
@@ -2157,20 +2180,65 @@ server <- function(input, output) {
       })
     }
   )
-  # --------计算meta p-value------------
+  # --------批量计算所有基因的 meta p-value------------
+  # 仅当切换到 Summary 标签页，且已有 >=2 个方法完成时，才自动计算所有基因的 meta-P
+  observeEvent(input$sidebar, {
+    req(input$sidebar == "Summary")
+    req(uploaded_data())
+
+    supported_methods <- c("DODR", "LimoRhyde", "circacompare",
+                           "diffcircadian", "DiffcircaPipeline")
+    n_ready <- sum(sapply(supported_methods, function(method) {
+      isTRUE(rv$run_status[[method]])
+    }))
+
+    if (n_ready < 2) return()
+
+    results_list <- list(
+      DODR             = if (isTRUE(rv$run_status$DODR)) rv$results$DODR else NULL,
+      LimoRhyde        = if (isTRUE(rv$run_status$LimoRhyde)) rv$results$LimoRhyde else NULL,
+      circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
+      diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
+      DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
+    )
+
+    withProgress(message = "Calculating meta p-values for all genes...", value = 0, {
+      tryCatch({
+        rv$meta_p_all_results <- run_meta_p_all(uploaded_data(), results_list)
+        showNotification("Meta p-value calculation completed.", type = "message", duration = 3)
+      }, error = function(e) {
+        showNotification(paste("Error in batch meta p-value calculation:", e$message),
+                         type = "error", duration = 5)
+        rv$meta_p_all_results <- NULL
+      })
+    })
+  })
+  
+  # --------计算单个基因meta p-value（UI显示用）------------
   output$metaPvalueAvailable <- reactive({
-    # 检查所有5个方法是否都已运行
-    required_methods <- c("DODR", "LimoRhyde", "circacompare", 
-                          "diffcircadian", "DiffcircaPipeline")
+    # 检查是否至少有>=2个方法已运行
+    supported_methods <- c("DODR", "LimoRhyde", "circacompare", 
+                           "diffcircadian", "DiffcircaPipeline")
     
-    all_ready <- all(sapply(required_methods, function(method) {
+    n_ready <- sum(sapply(supported_methods, function(method) {
       isTRUE(rv$run_status[[method]])
     }))
     
     # 还需要有选中的基因
-    return(all_ready && !is.null(rv$selected_gene))
+    return(n_ready >= 2 && !is.null(rv$selected_gene))
   })
   outputOptions(output, "metaPvalueAvailable", suspendWhenHidden = FALSE)
+  
+  # 批量 meta-pvalue 结果是否可用（控制下载按钮显示）
+  output$metaPAllResultsAvailable <- reactive({
+    supported_methods <- c("DODR", "LimoRhyde", "circacompare",
+                           "diffcircadian", "DiffcircaPipeline")
+    n_ready <- sum(sapply(supported_methods, function(method) {
+      isTRUE(rv$run_status[[method]])
+    }))
+    return(n_ready >= 2 && !is.null(rv$meta_p_all_results))
+  })
+  outputOptions(output, "metaPAllResultsAvailable", suspendWhenHidden = FALSE)
   
   # 显示meta p-value值
   output$metaPvalueDisplay <- renderText({
@@ -2191,15 +2259,15 @@ server <- function(input, output) {
   
   # 计算单个基因meta p-value的函数
   calculate_meta_pvalue <- reactive({
-    # 检查是否满足条件
-    required_methods <- c("DODR", "LimoRhyde", "circacompare", 
-                          "diffcircadian", "DiffcircaPipeline")
+    # 检查是否满足条件：至少有»=2个方法运行完成
+    supported_methods <- c("DODR", "LimoRhyde", "circacompare", 
+                           "diffcircadian", "DiffcircaPipeline")
     
-    all_ready <- all(sapply(required_methods, function(method) {
+    n_ready <- sum(sapply(supported_methods, function(method) {
       isTRUE(rv$run_status[[method]])
     }))
     
-    if (!all_ready || is.null(rv$selected_gene)) {
+    if (n_ready < 2 || is.null(rv$selected_gene)) {
       return(NA)
     }
     
@@ -2208,11 +2276,13 @@ server <- function(input, output) {
       meta_p <- run_meta_p(
         selected_gene = rv$selected_gene,
         input_data = uploaded_data(),
-        dodr_data = rv$results$DODR,
-        limorhyde_data = rv$results$LimoRhyde,
-        circacompare_data = rv$results$circacompare,
-        diffcircadian_data = rv$results$diffcircadian,
-        DiffcircaPipeline_data = rv$results$DiffcircaPipeline$full_merged
+        results_list = list(
+          DODR             = if (isTRUE(rv$run_status$DODR)) rv$results$DODR else NULL,
+          LimoRhyde        = if (isTRUE(rv$run_status$LimoRhyde)) rv$results$LimoRhyde else NULL,
+          circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
+          diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
+          DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
+        )
       )
       return(meta_p)
     }, error = function(e) {
@@ -3699,22 +3769,37 @@ server <- function(input, output) {
     }
   )
   
+  # 下载批量 meta-pvalue 结果表格（包含 meta-P 及各方法参数 P 值）
+  output$download_meta_p_all <- downloadHandler(
+    filename = function() {
+      paste0("meta_pvalue_results_", Sys.Date(), ".csv")
+    },
+    content = function(file) {
+      req(rv$meta_p_all_results)
+      tryCatch({
+        write.csv(rv$meta_p_all_results, file, row.names = FALSE)
+      }, error = function(e) {
+        stop("Failed to write CSV file: ", e$message)
+      })
+    }
+  )
+  
   
   ################----计算meta.pvalue----------
   
   meta_pvalue_res <- reactive({
     req(rv$selected_gene)  # 需要选定的基因
     
-    # 检查所有5个方法是否都已运行
-    required_methods <- c("DODR", "LimoRhyde", "circacompare", 
-                          "diffcircadian", "DiffcircaPipeline")
+    # 检查是否满足条件：至少有>=2个方法运行完成
+    supported_methods <- c("DODR", "LimoRhyde", "circacompare", 
+                           "diffcircadian", "DiffcircaPipeline")
     
-    all_ready <- all(sapply(required_methods, function(method) {
+    n_ready <- sum(sapply(supported_methods, function(method) {
       isTRUE(rv$run_status[[method]])
     }))
     
-    if (!all_ready) {
-      return(NA)  # 如果方法没有全部运行，返回NA
+    if (n_ready < 2) {
+      return(NA)  # 少于2个方法时无法计算meta P値
     }
     
     # 计算选定基因的meta p-value
@@ -3722,11 +3807,13 @@ server <- function(input, output) {
       meta_p <- run_meta_p(
         selected_gene = rv$selected_gene,
         input_data = uploaded_data(),
-        dodr_data = rv$results$DODR,
-        limorhyde_data = rv$results$LimoRhyde,
-        circacompare_data = rv$results$circacompare,
-        diffcircadian_data = rv$results$diffcircadian,
-        DiffcircaPipeline_data = rv$results$DiffcircaPipeline$full_merged
+        results_list = list(
+          DODR             = if (isTRUE(rv$run_status$DODR)) rv$results$DODR else NULL,
+          LimoRhyde        = if (isTRUE(rv$run_status$LimoRhyde)) rv$results$LimoRhyde else NULL,
+          circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
+          diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
+          DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
+        )
       )
       return(meta_p)
     }, error = function(e) {
