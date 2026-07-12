@@ -13,7 +13,7 @@
 run_meta_p <- function(selected_gene, input_data, results_list) {
 
   # 检查选定的基因是否存在
-  gene_names <- input_data[[1]]
+  gene_names <- as.character(input_data[[1]])
   if (!selected_gene %in% gene_names) {
     stop(paste("Gene", selected_gene, "not found in data. Available genes:", 
                paste(head(gene_names), collapse = ", ")))
@@ -50,7 +50,8 @@ run_meta_p <- function(selected_gene, input_data, results_list) {
     df <- spec$data
     if (is.null(df)) next
     if (!"gene_id" %in% colnames(df)) next
-    rownames(df) <- df$gene_id
+    df <- as.data.frame(df, stringsAsFactors = FALSE)
+    rownames(df) <- as.character(df$gene_id)
     spec$data <- df
     active_specs[[length(active_specs) + 1]] <- spec
   }
@@ -68,7 +69,7 @@ run_meta_p <- function(selected_gene, input_data, results_list) {
       col <- spec$cols[i]
       key <- spec$keys[i]
       if (col %in% colnames(df)) {
-        val <- df[selected_gene, col]
+        val <- df[selected_gene, col, drop = TRUE]
         if (!is.na(val)) {
           gene_pvals[[key]] <- val
         }
@@ -97,7 +98,7 @@ run_meta_p <- function(selected_gene, input_data, results_list) {
       col <- spec$cols[i]
       key <- spec$keys[i]
       if (col %in% colnames(df)) {
-        p_cols[[key]] <- df[common_genes, col]
+        p_cols[[key]] <- df[common_genes, col, drop = TRUE]
       }
     }
   }
@@ -164,7 +165,7 @@ run_meta_p <- function(selected_gene, input_data, results_list) {
 #   列包括：gene_id, meta_pvalue,
 #          以及每个活跃方法中提取的参数 p 值列（列名保持原方法输出列名并加方法前缀，避免冲突）
 run_meta_p_all <- function(input_data, results_list) {
-  gene_names <- input_data[[1]]
+  gene_names <- as.character(input_data[[1]])
 
   if (length(gene_names) == 0) {
     return(NULL)
@@ -201,7 +202,8 @@ run_meta_p_all <- function(input_data, results_list) {
   for (m in active_methods) {
     df <- results_list[[m]]
     if (!"gene_id" %in% colnames(df)) next
-    rownames(df) <- df$gene_id
+    df <- as.data.frame(df, stringsAsFactors = FALSE)
+    rownames(df) <- as.character(df$gene_id)
     results_list[[m]] <- df
   }
 
@@ -220,7 +222,7 @@ run_meta_p_all <- function(input_data, results_list) {
     for (col in names(map)) {
       if (col %in% colnames(df)) {
         new_col <- map[[col]]
-        matched_vals <- df[gene_names, col]
+        matched_vals <- df[gene_names, col, drop = TRUE]
         result[[new_col]] <- matched_vals
       }
     }

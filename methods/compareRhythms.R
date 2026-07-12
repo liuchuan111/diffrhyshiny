@@ -4,22 +4,6 @@
 library(compareRhythms)
 library(tidyverse)
 
-# setwd("/home/liulu/paper/shiny/7methods_app/")
-# input_data <- read.csv("~/paper/01evalue_code/01find_fliter_pipeline/01pipeline_data.csv", header = TRUE)
-# input_data <- input_data[1:500, ]
-# method = "mod_sel"
-# period = 24
-# rhythm_fdr = 0.05
-# compare_fdr = 0.05
-# amp_cutoff = 0.5
-# criterion = "bic"
-# schwarz_wt_cutoff = 0.6
-# just_classify = FALSE
-# robust = TRUE
-# outliers = FALSE
-# longitudinal = FALSE
-# just_rhythms = TRUE
-
 
 run_compareRhythms <- function(input_data, period, method, rhythm_fdr,compare_fdr,
                                amp_cutoff, criterion,schwarz_wt_cutoff,

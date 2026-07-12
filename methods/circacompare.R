@@ -11,7 +11,6 @@ run_circacompare <- function(input_data, period) {
     rownames(input_data) <- input_data[[1]]
     input_data <- input_data[, -1, drop = FALSE]
   }
-  col_names <- colnames(input_data)
   col_groups <- sub("_.*", "", colnames(input_data))
   groups_order <- unique(col_groups)
   if (length(groups_order) != 2) {
@@ -19,7 +18,7 @@ run_circacompare <- function(input_data, period) {
   }
   
   #--------------构造metadata(exp_design)---------------
-  exp_design <- str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
+  exp_design <- stringr::str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
   exp_design <- as.data.frame(exp_design, stringsAsFactors=TRUE) #转化成数据框
   if (ncol(exp_design) == 3) {
     colnames(exp_design) <- c("group", "time", "rep")
@@ -38,20 +37,36 @@ run_circacompare <- function(input_data, period) {
   
   #---------------------2.计算-------------------
   # 用 lapply 逐个计算，并返回 summary$value
-  cc_results <- setNames(lapply(names(cc_data), function(col_name) {
-    if (col_name != 'time'&& col_name != 'group') {
-      cc_result <- circacompare::circacompare(x = cc_data, col_time = 'time', col_group = "group",
-                                              col_outcome = col_name,
-                                              alpha_threshold = 1,
-                                              period = 24)
-      return(cc_result)  # 确保返回结果
-    } else {
-      NULL
-    }
-  }), names(cc_data))
+  gene_cols <- setdiff(names(cc_data), c("time", "group"))
+  cc_results <- setNames(lapply(gene_cols, function(col_name) {
+    # 用 tryCatch 包裹：单个基因拟合失败（如超过 timeout_n 迭代）时返回 NULL，
+    # 不会中断整个运行，保证其余基因结果正常输出
+    tryCatch({
+      circacompare::circacompare(x = cc_data, col_time = 'time', col_group = "group",
+                                 col_outcome = col_name,
+                                 alpha_threshold = 1,
+                                 period = period,
+                                 timeout_n = 10000)
+    }, error = function(e) {
+      warning(paste("CircaCompare failed for gene", col_name, ":", e$message))
+      return(NULL)
+    })
+  }), gene_cols)
+  
   # 整理数据格式
   cc_results <- lapply(cc_results, function(x) x[["summary"]]) #只取summary
   cc_results_filtered <- Filter(function(x) !is.null(x$value), cc_results)
+  
+  # 如果所有基因都失败，返回空数据框并给出提示
+  if (length(cc_results_filtered) == 0) {
+    warning("CircaCompare: no genes were successfully analyzed. Returning empty result.")
+    return(data.frame(
+      gene_id = character(0),
+      stringsAsFactors = FALSE,
+      check.names = FALSE
+    ))
+  }
+  
   value_list <- lapply(cc_results_filtered, function(x) x$value)#只取summary[[value]]
   ccout <- do.call(rbind, value_list)
   value_name <- unlist(lapply(cc_results_filtered[1], function(x) x[1]))#取出list第一个元素的第一个元素，并变成向量

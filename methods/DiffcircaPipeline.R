@@ -5,11 +5,6 @@
 library(DiffCircaPipeline)
 library(dplyr)
 
-
-# setwd("/home/liulu/paper/shiny/7methods_app/")
-# input_data <- read.csv("~/paper/01evalue_code/01find_fliter_pipeline/01pipeline_data.csv", header = TRUE)
-# input_data <- input_data[1:500, ]
-# 
 # #DCP_Rhythmicity的参数
 # method = "Sidak_FS"
 # alpha = 0.05

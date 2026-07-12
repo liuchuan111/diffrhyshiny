@@ -37,6 +37,7 @@ source("methods/diffcircadian.R")
 source("methods/compareRhythms.R")
 source("methods/DiffcircaPipeline.R")
 source("methods/dryR.R")
+source("methods/batch_runner.R")
 source("methods/plot_line.R")
 source("methods/plot_curve.R")
 source("methods/meta_pvalue.R")
@@ -56,7 +57,7 @@ DRtheme <- create_theme(
     teal = "#16a085"
   ),
   adminlte_sidebar(
-    width = "300px",
+    width = "400px",
     dark_bg = "#2c3e50",
     dark_hover_bg = "#34495e",
     dark_color = "#ecf0f1"
@@ -99,7 +100,7 @@ ui <- tagList(
     
     #--------Sidebar(侧边栏)----
     dashboardSidebar(
-      width = 350,
+      width = 400,
       sidebarMenu(
         id = "sidebar",
         style = "font-size: 15px;",
@@ -107,19 +108,18 @@ ui <- tagList(
         div(style = "margin-top: 15px;"),
         menuItem("Introduction", tabName = "Introduction", icon = icon("home")),
         menuItem("Tutorial", tabName = "Tutorial", icon = icon("book-open")),
-        hr(class="sidebarsplitter"), #界限
         menuItem("Data Upload", tabName = "Data_Upload", icon = icon("upload")),
-        hr(class="sidebarsplitter"),
+        menuItem("Run Selected Methods", tabName = "Run_Selected", icon = icon("play-circle")),
         
-        div(style = "padding: 15px 15px 5px 15px;",
-            h4("Method Selection", style = "font-weight: 900; margin-bottom: 10px;")),
-        menuItem("DODR", tabName = "DODR",icon = icon("calculator")), #, icon = icon("")添加图标
-        menuItem("LimoRhyde", tabName = "LimoRhyde",icon = icon("ruler-combined")),
-        menuItem("CircaCompare", tabName = "CircaCompare", icon = icon("exchange-alt")),
-        menuItem("diffCircadian", tabName = "diffCircadian", icon = icon("cogs")),
-        menuItem("DiffCircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
-        menuItem("compareRhythms", tabName = "compareRhythms", icon = icon("sitemap")),
+        div(style = "padding: 12px 15px 5px 15px; margin: 3px 10px;",
+            h4("Method Selection", style = "font-weight: 900; margin-bottom: 0px;")),
         menuItem("dryR", tabName = "dryR", icon = icon("chart-bar")),
+        menuItem("compareRhythms", tabName = "compareRhythms", icon = icon("sitemap")),
+        menuItem("DiffCircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
+        menuItem("diffCircadian", tabName = "diffCircadian", icon = icon("cogs")),
+        menuItem("LimoRhyde", tabName = "LimoRhyde",icon = icon("ruler-combined")),
+        menuItem("DODR", tabName = "DODR",icon = icon("calculator")),
+        menuItem("CircaCompare", tabName = "CircaCompare", icon = icon("exchange-alt")),
         hr(class="sidebarsplitter"), #界限
         menuItem("Summary", tabName = "Summary",icon = icon("chart-pie")),
         hr(class="sidebarsplitter"),
@@ -236,6 +236,14 @@ ui <- tagList(
         }
         
         /* 侧边栏优化 */
+        /* 只固定侧边栏：向下滚动时侧边栏悬挂在左上角，不随内容一起滚动 */
+        .main-sidebar {
+          position: fixed;
+          height: 100%;
+          left: 0;
+          overflow-y: auto;
+        }
+        
         .sidebar-menu li a {
           border-radius: 5px;
           margin: 3px 10px;
@@ -594,6 +602,26 @@ ui <- tagList(
                                          step = 1,
                                          width = "100%")
                           )
+                        ),
+                        # 清空计算结果按钮
+                        fluidRow(
+                          column(
+                            width = 12,
+                            div(
+                              style = "margin-top: 15px; padding-top: 15px; border-top: 1px solid #dee2e6;",
+                              div(
+                                style = "display: flex; align-items: center; justify-content: space-between;",
+                                div(
+                                  style = "flex: 1;",
+                                  p("Clear all calculation results and start fresh with new data analysis.", 
+                                    style = "margin: 0; color: #6c757d; font-size: 14px;")
+                                ),
+                                actionButton("clearResults", 
+                                            tagList(icon("trash"), "Clear All Results"),
+                                            style = "background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px;")
+                              )
+                            )
+                          )
                         )
                       )
                     ),
@@ -609,6 +637,52 @@ ui <- tagList(
                       div(
                         style = "padding: 15px;",
                         withSpinner(DT::dataTableOutput("preview"), type = 4, color = "#3498db")
+                      )
+                    )
+                  )
+                )
+        ),
+        #---------"Run Selected Methods"的展示栏---------
+        tabItem(tabName = "Run_Selected",
+                fluidRow(
+                  column(
+                    width = 12,
+                    box(
+                      title = tagList(icon("play-circle"), "Run Selected Methods"),
+                      status = "primary",
+                      solidHeader = TRUE,
+                      width = 12,
+                      div(
+                        style = "padding: 20px;",
+                        p("Select one or more methods below and run them all at once using default parameters. Methods run sequentially; results appear on each method's own page and in the Summary page.",
+                          style = "color: #6c757d; font-size: 14px; margin-bottom: 20px;"),
+                        checkboxGroupInput(
+                          "batch_methods",
+                          label = tagList(icon("tasks"), "Methods to run"),
+                          choices = c(
+                            "dryR" = "dryR",
+                            "compareRhythms" = "compareRhythms",
+                            "DiffCircaPipeline" = "DiffcircaPipeline",
+                            "diffCircadian" = "diffcircadian",
+                            "LimoRhyde" = "LimoRhyde",
+                            "DODR" = "DODR",
+                            "CircaCompare" = "circacompare"
+                          ),
+                          width = "100%"
+                        ),
+                        div(
+                          style = "margin-top: 15px;",
+                          actionButton("select_all_methods", tagList(icon("check-double"), "Select All"),
+                                       style = "margin-right: 10px;"),
+                          actionButton("clear_all_methods", tagList(icon("times"), "Clear"),
+                                       style = "margin-right: 10px;"),
+                          uiOutput("batchRunActionButton")
+                        ),
+                        hr(),
+                        h5(tagList(icon("info-circle"), "Run Status"), style = "color: #3498db;"),
+                        uiOutput("batchRunCurrentStatus"),
+                        withSpinner(DTOutput("batchRunStatusTable"), type = 4, color = "#3498db"),
+                        uiOutput("batchResultsDiagnostic")
                       )
                     )
                   )
@@ -1680,13 +1754,13 @@ ui <- tagList(
                           # 假设检验方法表格
                           h5(tagList("Hypothesis Test Methods"), style = "color: #f39c12; margin-top: 20px;"),
                           DTOutput("hypothesisTestTable"),
-                          # Meta-analysis结果 - 添加条件判断
+                          # Meta-analysis结果 - 直接显示（如果已计算所有基因的meta p-value）
                           conditionalPanel(
-                            condition = "output.metaPvalueAvailable",
+                            condition = "output.metaPAllResultsAvailable",
                             div(
-                              style = "margin-top: 20px; display: flex; align-items: center;",
+                              style = "margin-top: 20px; display: flex; align-items: center; gap: 15px;",
                               h5(tagList("Meta p-value (multiple methods combined):"), 
-                                 style = "color: #f39c12; margin: 0; margin-right: 10px;"),
+                                 style = "color: #f39c12; margin: 0;"),
                               div(
                                 style = "font-size: 18px; font-weight: 600; color: #e74c3c;",
                                 textOutput("metaPvalueDisplay")
@@ -1705,24 +1779,49 @@ ui <- tagList(
                             h4("No gene selected"),
                             p("Please select a gene from the list to view detailed results")
                           )))),
-                    # 批量 meta-pvalue 结果下载 Box（放在整个页面最底部）
+                    # 批量 meta-pvalue 计算和下载 Box（放在整个页面最底部）
                     conditionalPanel(
-                      condition = "output.metaPAllResultsAvailable",
+                      condition = "output.metaPvalueCalculationAvailable",
                       box(
-                        title = tagList(icon("download"), "Meta p-value Download"),
-                        status = "success",
+                        title = tagList(icon("calculator"), "Meta p-value Analysis"),
+                        status = "info",
                         solidHeader = TRUE,
                         width = 12,
                         collapsible = TRUE,
                         div(
                           style = "padding: 15px;",
-                          p("Download meta p-values and method-specific p-values for all genes.",
-                            style = "color: #6c757d; margin-bottom: 10px;"),
-                          div(
-                            style = "text-align: left;",
-                            downloadButton("download_meta_p_all",
-                                           " Download Meta p-value Table",
-                                           style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                          p("Calculate and download meta p-values for all genes using multiple methods.",
+                            style = "color: #6c757d; margin-bottom: 15px;"),
+                          
+                          # 计算按钮区域
+                          conditionalPanel(
+                            condition = "!output.metaPAllResultsAvailable",
+                            div(
+                              style = "text-align: center; margin-bottom: 15px;",
+                              actionButton("calculateAllMetaP", 
+                                          "Calculate All Meta p-values",
+                                          style = "background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px;")
+                            )
+                          ),
+                          
+                          # 下载按钮区域
+                          conditionalPanel(
+                            condition = "output.metaPAllResultsAvailable",
+                            div(
+                              style = "text-align: left;",
+                              div(
+                                style = "display: flex; align-items: center; gap: 10px; margin-bottom: 10px;",
+                                span(icon("check-circle", style = "color: #27ae60;"), "Meta p-value calculation completed!", 
+                                      style = "color: #27ae60; font-weight: 600;")
+                              ),
+                              actionButton("recalculateAllMetaP", 
+                                          "Recalculate All Meta p-values",
+                                          style = "background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px; margin-bottom: 10px;"),
+                              br(),
+                              downloadButton("download_meta_p_all",
+                                             " Download Meta p-value Table",
+                                             style = "background: linear-gradient(135deg, #27ae60 0%, #219653 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px;")
+                            )
                           )
                         )
                       )
@@ -1733,7 +1832,7 @@ ui <- tagList(
 
 
 ##############################################
-server <- function(input, output) {
+server <- function(input, output, session) {
   #========Data Upload数据上传后数据信息提取=========
   # 存储所有方法结果
   rv <- reactiveValues(
@@ -1741,15 +1840,44 @@ server <- function(input, output) {
     results = list(),      # 存储所有方法的结果数据框
     run_status = list(),   # 存储运行状态
     selected_gene = NULL,  # 存储当前选中的基因
-    meta_p_all_results = NULL  # 批量计算的所有基因 meta-P 结果
+    meta_p_all_results = NULL,  # 批量计算的所有基因 meta-P 结果
+    current_batch_method = NULL,  # 当前批量运行中正在执行的方法
+    batch_running = FALSE,   # 批量运行是否进行中
+    batch_stop_requested = FALSE  # 是否请求中断批量运行
   )  
   
-  # 数据上传模块
+  # 清空所有计算结果的函数
+  clear_all_results <- function() {
+    # 清空所有结果
+    rv$results <- list()
+    rv$run_status <- list()
+    rv$selected_gene <- NULL
+    rv$meta_p_all_results <- NULL
+    rv$current_batch_method <- NULL
+    rv$batch_running <- FALSE
+    rv$batch_stop_requested <- FALSE
+    
+    showNotification("All calculation results have been cleared.", type = "message", duration = 3)
+  }
+  
+  # 清空按钮事件
+  observeEvent(input$clearResults, {
+    clear_all_results()
+  })
+  
+  # 数据上传模块（自动清空之前的结果）
   observe({
     req(input$upload)
     tryCatch({
+      # 如果之前有数据，先清空结果
+      if (!is.null(rv$data)) {
+        clear_all_results()
+        showNotification("Previous results cleared. Loading new data...", type = "message", duration = 2)
+      }
+      
       df <- read.csv(input$upload$datapath)
       rv$data <- df
+      showNotification("New data loaded successfully!", type = "message", duration = 3)
     }, error = function(e) {
       showNotification(paste("Error reading file:", e$message), type = "error")
     })
@@ -1760,6 +1888,202 @@ server <- function(input, output) {
     req(rv$data)
     rv$data
   })
+  
+  # ============ 批量运行所选方法 ============
+  # 当前正在运行/最近运行的方法（用于实时状态显示）
+  rv$current_batch_method <- NULL
+  rv$batch_running <- FALSE
+  
+  # 全选 / 清空 勾选
+  observeEvent(input$select_all_methods, {
+    updateCheckboxGroupInput(session, "batch_methods",
+      selected = c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian",
+                   "LimoRhyde", "DODR", "circacompare"))
+  })
+  observeEvent(input$clear_all_methods, {
+    updateCheckboxGroupInput(session, "batch_methods", selected = character(0))
+  })
+  
+  # 批量运行 / 停止按钮 动态 UI
+  output$batchRunActionButton <- renderUI({
+    if (isTRUE(rv$batch_running)) {
+      actionButton("stop_batch_methods", tagList(icon("stop"), "Stop Batch Run"),
+                   style = "background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px;")
+    } else {
+      actionButton("run_batch_methods", tagList(icon("play"), "Run Selected Methods"),
+                   style = "background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px;")
+    }
+  })
+  
+  # 中断批量运行（点击后设置标志，当前方法执行完毕后退出循环）
+  observeEvent(input$stop_batch_methods, {
+    if (isTRUE(rv$batch_running)) {
+      rv$batch_stop_requested <- TRUE
+      showNotification("Stop requested. The current method will finish, then batch run will halt.", type = "warning", duration = 5)
+    }
+  })
+  
+  # 批量运行按钮
+  observeEvent(input$run_batch_methods, {
+    req(uploaded_data())
+    selected <- input$batch_methods
+    if (is.null(selected) || length(selected) == 0) {
+      showNotification("Please select at least one method.", type = "warning", duration = 3)
+      return()
+    }
+    data <- as.data.frame(uploaded_data())
+    labels <- c(dryR = "dryR", compareRhythms = "compareRhythms", DiffcircaPipeline = "DiffCircaPipeline",
+                diffcircadian = "diffCircadian", LimoRhyde = "LimoRhyde", DODR = "DODR", circacompare = "CircaCompare")
+    run_order <- c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian", "LimoRhyde", "DODR", "circacompare")
+    selected <- run_order[run_order %in% selected]
+    n <- length(selected)
+    rv$batch_stop_requested <- FALSE
+    rv$batch_running <- TRUE
+    on.exit({
+      rv$batch_running <- FALSE
+      rv$batch_stop_requested <- FALSE
+      rv$current_batch_method <- NULL
+    })
+    completed_count <- 0
+    withProgress(message = "Running selected methods...", value = 0, {
+      for (i in seq_along(selected)) {
+        if (isTRUE(rv$batch_stop_requested)) {
+          showNotification(paste("Batch run stopped.", completed_count, "of", n, "methods completed."), type = "warning", duration = 5)
+          break
+        }
+        m <- selected[i]
+        rv$current_batch_method <- m
+        incProgress(0, detail = paste0("(", i, "/", n, ") ", labels[[m]]))
+        tryCatch({
+          run_single_method(m, data, rv, input)
+          completed_count <- completed_count + 1
+          showNotification(paste(labels[[m]], "completed."), type = "message", duration = 2)
+        }, error = function(e) {
+          showNotification(paste(labels[[m]], "failed:", e$message), type = "error", duration = 5)
+        })
+        incProgress(1 / n)
+      }
+    })
+    if (!isTRUE(rv$batch_stop_requested)) {
+      showNotification("Batch run finished.", type = "message", duration = 3)
+    }
+  })
+  
+  # 当前批量运行状态文本
+  output$batchRunCurrentStatus <- renderUI({
+    if (isTRUE(rv$batch_running) && !is.null(rv$current_batch_method)) {
+      labels <- c(dryR = "dryR", compareRhythms = "compareRhythms", DiffcircaPipeline = "DiffCircaPipeline",
+                  diffcircadian = "diffCircadian", LimoRhyde = "LimoRhyde", DODR = "DODR", circacompare = "CircaCompare")
+      div(
+        style = "margin-bottom: 10px; padding: 8px 12px; background: #e8f4fd; border-left: 4px solid #3498db; border-radius: 4px;",
+        icon("spinner", class = "fa-spin"),
+        span(paste("Currently running:", labels[[rv$current_batch_method]]), style = "margin-left: 8px; font-weight: 600; color: #2c3e50;")
+      )
+    } else {
+      div(style = "margin-bottom: 10px; color: #6c757d;", icon("check-circle"), span("No batch run in progress.", style = "margin-left: 8px;"))
+    }
+  })
+  
+  # 批量运行状态表
+  output$batchRunStatusTable <- renderDT({
+    methods <- c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian",
+                 "LimoRhyde", "DODR", "circacompare")
+    labels <- c("dryR", "compareRhythms", "DiffCircaPipeline", "diffCircadian",
+                "LimoRhyde", "DODR", "CircaCompare")
+    status_df <- data.frame(
+      Method = labels,
+      Status = sapply(methods, function(m) {
+        if (isTRUE(rv$batch_running) && identical(m, rv$current_batch_method)) {
+          "\ud83d\udd04 Running"
+        } else if (isTRUE(rv$run_status[[m]])) {
+          "\u2713 Completed"
+        } else {
+          "\u2717 Not run"
+        }
+      }),
+      `Download Complete Results` = sapply(methods, function(m) {
+        if (isTRUE(rv$run_status[[m]])) {
+          as.character(downloadButton(paste0("download_batch_", m), "Download", class = "btn-xs"))
+        } else {
+          ""
+        }
+      }),
+      stringsAsFactors = FALSE
+    )
+    datatable(status_df, rownames = FALSE, escape = FALSE,
+              options = list(dom = 't', pageLength = 10,
+                             columnDefs = list(list(className = 'dt-center', targets = 2))),
+              callback = JS("table.on('draw.dt', function() { Shiny.bindAll(table.table().node()); });"))
+  })
+  
+  # 批量下载按钮（对应 status 表最后一列）
+  output$download_batch_DODR <- downloadHandler(
+    filename = function() paste0("DODR_results_", Sys.Date(), ".csv"),
+    content = function(file) write.csv(rv$results$DODR, file, row.names = FALSE)
+  )
+  output$download_batch_LimoRhyde <- downloadHandler(
+    filename = function() paste0("LimoRhyde_results_", Sys.Date(), ".csv"),
+    content = function(file) write.csv(rv$results$LimoRhyde, file, row.names = FALSE)
+  )
+  output$download_batch_circacompare <- downloadHandler(
+    filename = function() paste0("CircaCompare_results_", Sys.Date(), ".csv"),
+    content = function(file) write.csv(rv$results$circacompare, file, row.names = FALSE)
+  )
+  output$download_batch_diffcircadian <- downloadHandler(
+    filename = function() paste0("diffCircadian_results_", Sys.Date(), ".csv"),
+    content = function(file) write.csv(rv$results$diffcircadian, file, row.names = FALSE)
+  )
+  output$download_batch_DiffcircaPipeline <- downloadHandler(
+    filename = function() paste0("DiffCircaPipeline_results_", Sys.Date(), ".csv"),
+    content = function(file) {
+      req(rv$results$DiffcircaPipeline$full_merged)
+      write.csv(rv$results$DiffcircaPipeline$full_merged, file, row.names = FALSE)
+    }
+  )
+  output$download_batch_compareRhythms <- downloadHandler(
+    filename = function() paste0("compareRhythms_results_", Sys.Date(), ".csv"),
+    content = function(file) {
+      req(rv$results$compareRhythms$results)
+      write.csv(rv$results$compareRhythms$results, file, row.names = FALSE)
+    }
+  )
+  output$download_batch_dryR <- downloadHandler(
+    filename = function() paste0("dryR_results_", Sys.Date(), ".csv"),
+    content = function(file) {
+      req(rv$results$dryR$results)
+      write.csv(rv$results$dryR$results, file, row.names = FALSE)
+    }
+  )
+  
+  # 调试用：显示 rv$results 中各方法结果的实际结构/维度
+  output$batchResultsDiagnostic <- renderUI({
+    methods <- c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian",
+                 "LimoRhyde", "DODR", "circacompare")
+    labels <- c("dryR", "compareRhythms", "DiffCircaPipeline", "diffCircadian",
+                "LimoRhyde", "DODR", "CircaCompare")
+    res_list <- lapply(methods, function(m) rv$results[[m]])
+    has_res <- sapply(res_list, function(x) !is.null(x))
+    if (!any(has_res)) return(NULL)
+    items <- lapply(which(has_res), function(i) {
+      m <- methods[i]
+      r <- res_list[[i]]
+      dim_str <- if (is.data.frame(r)) {
+        paste0(nrow(r), " rows x ", ncol(r), " cols")
+      } else if (is.list(r) && !is.null(r$results)) {
+        paste0("list with results: ", nrow(as.data.frame(r$results)), " rows")
+      } else if (is.list(r) && !is.null(r$full_merged)) {
+        paste0("list with full_merged: ", nrow(r$full_merged), " rows")
+      } else {
+        paste0("object of class ", paste(class(r), collapse = ", "))
+      }
+      tags$li(paste0(labels[i], ": ", dim_str))
+    })
+    div(
+      style = "margin-top: 15px; padding: 12px; background: #e8f6e8; border-left: 4px solid #27ae60; border-radius: 4px; font-size: 13px;",
+      strong(icon("database"), "Stored results (debug)"), tags$ul(items)
+    )
+  })
+  
   # 展示数据
   output$preview <- DT::renderDataTable({
     req(uploaded_data())
@@ -1976,24 +2300,24 @@ server <- function(input, output) {
   # --------显示方法运行状态表格------
   output$methodStatusTable <- renderDT({
     status_df <- data.frame(
-      Method = c("DODR", "LimoRhyde", "CircaCompare", "diffCircadian", "DiffCircaPipeline", "compareRhythms", "dryR"),
+      Method = c("dryR", "compareRhythms", "DiffCircaPipeline", "diffCircadian", "LimoRhyde", "DODR", "CircaCompare"),
       Status = c(
-        ifelse(isTRUE(rv$run_status$DODR), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$LimoRhyde), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$circacompare), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$diffcircadian), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$DiffcircaPipeline), "✓ Completed", "✗ Not run"),
+        ifelse(isTRUE(rv$run_status$dryR), "✓ Completed", "✗ Not run"),
         ifelse(isTRUE(rv$run_status$compareRhythms), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$dryR), "✓ Completed", "✗ Not run")
+        ifelse(isTRUE(rv$run_status$DiffcircaPipeline), "✓ Completed", "✗ Not run"),
+        ifelse(isTRUE(rv$run_status$diffcircadian), "✓ Completed", "✗ Not run"),
+        ifelse(isTRUE(rv$run_status$LimoRhyde), "✓ Completed", "✗ Not run"),
+        ifelse(isTRUE(rv$run_status$DODR), "✓ Completed", "✗ Not run"),
+        ifelse(isTRUE(rv$run_status$circacompare), "✓ Completed", "✗ Not run")
       ),
       Results = c(
-        ifelse(isTRUE(rv$run_status$DODR), paste(nrow(rv$results$DODR), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$LimoRhyde), paste(nrow(rv$results$LimoRhyde), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$circacompare), paste(nrow(rv$results$circacompare), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$diffcircadian), paste(nrow(rv$results$diffcircadian), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$DiffcircaPipeline), paste(nrow(rv$results$DiffcircaPipeline$full_merged), "genes"), "-"),
+        ifelse(isTRUE(rv$run_status$dryR), paste(nrow(rv$results$dryR$results), "genes"), "-"),
         ifelse(isTRUE(rv$run_status$compareRhythms), paste(nrow(rv$results$compareRhythms$results), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$dryR), paste(nrow(rv$results$dryR$results), "genes"), "-")
+        ifelse(isTRUE(rv$run_status$DiffcircaPipeline), paste(nrow(rv$results$DiffcircaPipeline$full_merged), "genes"), "-"),
+        ifelse(isTRUE(rv$run_status$diffcircadian), paste(nrow(rv$results$diffcircadian), "genes"), "-"),
+        ifelse(isTRUE(rv$run_status$LimoRhyde), paste(nrow(rv$results$LimoRhyde), "genes"), "-"),
+        ifelse(isTRUE(rv$run_status$DODR), paste(nrow(rv$results$DODR), "genes"), "-"),
+        ifelse(isTRUE(rv$run_status$circacompare), paste(nrow(rv$results$circacompare), "genes"), "-")
       ),
       stringsAsFactors = FALSE
     )
@@ -2180,43 +2504,10 @@ server <- function(input, output) {
       })
     }
   )
-  # --------批量计算所有基因的 meta p-value------------
-  # 仅当切换到 Summary 标签页，且已有 >=2 个方法完成时，才自动计算所有基因的 meta-P
-  observeEvent(input$sidebar, {
-    req(input$sidebar == "Summary")
-    req(uploaded_data())
-
-    supported_methods <- c("DODR", "LimoRhyde", "circacompare",
-                           "diffcircadian", "DiffcircaPipeline")
-    n_ready <- sum(sapply(supported_methods, function(method) {
-      isTRUE(rv$run_status[[method]])
-    }))
-
-    if (n_ready < 2) return()
-
-    results_list <- list(
-      DODR             = if (isTRUE(rv$run_status$DODR)) rv$results$DODR else NULL,
-      LimoRhyde        = if (isTRUE(rv$run_status$LimoRhyde)) rv$results$LimoRhyde else NULL,
-      circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
-      diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
-      DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
-    )
-
-    withProgress(message = "Calculating meta p-values for all genes...", value = 0, {
-      tryCatch({
-        rv$meta_p_all_results <- run_meta_p_all(uploaded_data(), results_list)
-        showNotification("Meta p-value calculation completed.", type = "message", duration = 3)
-      }, error = function(e) {
-        showNotification(paste("Error in batch meta p-value calculation:", e$message),
-                         type = "error", duration = 5)
-        rv$meta_p_all_results <- NULL
-      })
-    })
-  })
-  
-  # --------计算单个基因meta p-value（UI显示用）------------
-  output$metaPvalueAvailable <- reactive({
-    # 检查是否至少有>=2个方法已运行
+    
+  # --------Meta p-value 计算可用性检查------------
+  output$metaPvalueCalculationAvailable <- reactive({
+    # 检查是否至少有>=2个方法已运行（无需选中基因，进入Summary页面即可显示）
     supported_methods <- c("DODR", "LimoRhyde", "circacompare", 
                            "diffcircadian", "DiffcircaPipeline")
     
@@ -2224,10 +2515,9 @@ server <- function(input, output) {
       isTRUE(rv$run_status[[method]])
     }))
     
-    # 还需要有选中的基因
-    return(n_ready >= 2 && !is.null(rv$selected_gene))
+    return(n_ready >= 2)
   })
-  outputOptions(output, "metaPvalueAvailable", suspendWhenHidden = FALSE)
+  outputOptions(output, "metaPvalueCalculationAvailable", suspendWhenHidden = FALSE)
   
   # 批量 meta-pvalue 结果是否可用（控制下载按钮显示）
   output$metaPAllResultsAvailable <- reactive({
@@ -2240,58 +2530,73 @@ server <- function(input, output) {
   })
   outputOptions(output, "metaPAllResultsAvailable", suspendWhenHidden = FALSE)
   
-  # 显示meta p-value值
+  # 显示meta p-value值（从批量计算结果中获取当前基因的值）
   output$metaPvalueDisplay <- renderText({
-    # 计算meta p-value
-    meta_pval <- calculate_meta_pvalue()
+    req(rv$selected_gene)
+    req(rv$meta_p_all_results)
     
-    if (is.na(meta_pval)) {
-      return("Not available")
-    } else {
-      # 格式化p值显示
-      if (meta_pval < 0.001) {
-        return(format(meta_pval, scientific = TRUE, digits = 3))
+    gene <- rv$selected_gene
+    if (gene %in% rv$meta_p_all_results$gene_id) {
+      meta_pval <- rv$meta_p_all_results[rv$meta_p_all_results$gene_id == gene, "meta_pvalue"][1]
+      
+      if (is.na(meta_pval) || is.null(meta_pval)) {
+        return("Not available")
       } else {
-        return(sprintf("%.4f", meta_pval))
+        # 格式化p值显示
+        if (meta_pval < 0.001) {
+          return(format(meta_pval, scientific = TRUE, digits = 3))
+        } else {
+          return(sprintf("%.4f", meta_pval))
+        }
       }
+    } else {
+      return("Not available")
     }
   })
   
-  # 计算单个基因meta p-value的函数
-  calculate_meta_pvalue <- reactive({
-    # 检查是否满足条件：至少有»=2个方法运行完成
-    supported_methods <- c("DODR", "LimoRhyde", "circacompare", 
-                           "diffcircadian", "DiffcircaPipeline")
+  # 批量计算所有基因的Meta p-value按钮事件
+  observeEvent(input$calculateAllMetaP, {
+    req(uploaded_data())
     
+    supported_methods <- c("DODR", "LimoRhyde", "circacompare",
+                           "diffcircadian", "DiffcircaPipeline")
     n_ready <- sum(sapply(supported_methods, function(method) {
       isTRUE(rv$run_status[[method]])
     }))
     
-    if (n_ready < 2 || is.null(rv$selected_gene)) {
-      return(NA)
+    if (n_ready < 2) {
+      showNotification("At least 2 methods need to be completed to calculate meta p-values.", 
+                       type = "warning", duration = 5)
+      return()
     }
     
-    # 计算选定基因的meta p-value
-    tryCatch({
-      meta_p <- run_meta_p(
-        selected_gene = rv$selected_gene,
-        input_data = uploaded_data(),
-        results_list = list(
-          DODR             = if (isTRUE(rv$run_status$DODR)) rv$results$DODR else NULL,
-          LimoRhyde        = if (isTRUE(rv$run_status$LimoRhyde)) rv$results$LimoRhyde else NULL,
-          circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
-          diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
-          DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
-        )
-      )
-      return(meta_p)
-    }, error = function(e) {
-      showNotification(paste("Error calculating meta p-value:", e$message), 
-                       type = "error", duration = 5)
-      return(NA)
+    results_list <- list(
+      DODR             = if (isTRUE(rv$run_status$DODR)) rv$results$DODR else NULL,
+      LimoRhyde        = if (isTRUE(rv$run_status$LimoRhyde)) rv$results$LimoRhyde else NULL,
+      circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
+      diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
+      DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
+    )
+    
+    withProgress(message = "Calculating meta p-values for all genes...", value = 0, {
+      tryCatch({
+        rv$meta_p_all_results <- run_meta_p_all(uploaded_data(), results_list)
+        showNotification(paste("Meta p-value calculation completed for", nrow(rv$meta_p_all_results), "genes."), 
+                        type = "message", duration = 5)
+      }, error = function(e) {
+        showNotification(paste("Error in batch meta p-value calculation:", e$message),
+                         type = "error", duration = 8)
+        rv$meta_p_all_results <- NULL
+      })
     })
   })
-  # --------显示假设检验方法结果表格--------
+  
+  # 重新计算所有基因Meta p-value按钮事件
+  observeEvent(input$recalculateAllMetaP, {
+    rv$meta_p_all_results <- NULL
+  })
+  
+    # --------显示假设检验方法结果表格--------
   output$hypothesisTestTable <- renderDT({
     req(rv$selected_gene) # 确保有选中的基因
     gene <- rv$selected_gene
@@ -2830,18 +3135,17 @@ server <- function(input, output) {
   
   
   ###############-----调用DODR-----
-  dodr_res <- eventReactive(input$run_dodr, {
+  observeEvent(input$run_dodr, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_dodr(   #参数获取
-      input_data = data,
-      period     = input$Period,
-      method     = input$dodr_method
-    )
-    # 存储结果到汇总列表
-    rv$results$DODR <- result
-    rv$run_status$DODR <- TRUE
-    return(result)
+    withProgress(message = "Running DODR...", value = 0.5, {
+      tryCatch(run_single_method("DODR", data, rv, input),
+               error = function(e) showNotification(paste("DODR failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  dodr_res <- reactive({
+    req(rv$results$DODR)
+    rv$results$DODR
   })
   
   output$dodr_result <- renderDT({
@@ -2868,18 +3172,17 @@ server <- function(input, output) {
   )
   
   ################----调用Limorhyde----
-  limorhyde_res <- eventReactive(input$run_limorhyde, {
+  observeEvent(input$run_limorhyde, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_limorhyde(   #参数获取
-      input_data = data,
-      period     = input$Period,
-      nKnots     = input$nKnots
-    )
-    # 存储结果到汇总列表
-    rv$results$LimoRhyde <- result
-    rv$run_status$LimoRhyde <- TRUE
-    return(result)
+    withProgress(message = "Running LimoRhyde...", value = 0.5, {
+      tryCatch(run_single_method("LimoRhyde", data, rv, input),
+               error = function(e) showNotification(paste("LimoRhyde failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  limorhyde_res <- reactive({
+    req(rv$results$LimoRhyde)
+    rv$results$LimoRhyde
   })
   
   output$limorhyde_result <- renderDT({
@@ -2905,17 +3208,17 @@ server <- function(input, output) {
     }
   )
   ################----调用circacompare-----
-  circacompare_res <- eventReactive(input$run_circacompare, {
+  observeEvent(input$run_circacompare, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_circacompare(
-      input_data = data,
-      period     = input$Period
-    )
-    
-    rv$results$circacompare <- result
-    rv$run_status$circacompare <- TRUE
-    return(result)
+    withProgress(message = "Running CircaCompare...", value = 0.5, {
+      tryCatch(run_single_method("circacompare", data, rv, input),
+               error = function(e) showNotification(paste("CircaCompare failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  circacompare_res <- reactive({
+    req(rv$results$circacompare)
+    rv$results$circacompare
   })
   
   output$circacompare_result <- renderDT({
@@ -2940,19 +3243,17 @@ server <- function(input, output) {
   )
   
   ################----调用diffcircadian-----
-  diffcircadian_res <- eventReactive(input$run_diffcircadian, {
+  observeEvent(input$run_diffcircadian, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_diffcircadian(
-      input_data = data,
-      period     = input$Period,
-      method     = input$diffcircadian_method,
-      type     = input$type
-    )
-    
-    rv$results$diffcircadian <- result
-    rv$run_status$diffcircadian <- TRUE
-    return(result)
+    withProgress(message = "Running diffCircadian...", value = 0.5, {
+      tryCatch(run_single_method("diffcircadian", data, rv, input),
+               error = function(e) showNotification(paste("diffCircadian failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  diffcircadian_res <- reactive({
+    req(rv$results$diffcircadian)
+    rv$results$diffcircadian
   })
   
   output$diffcircadian_result <- renderDT({
@@ -2977,37 +3278,17 @@ server <- function(input, output) {
   )
   
   ################----调用DiffcircaPipeline-----
-  DiffcircaPipeline_res <- eventReactive(input$run_DiffcircaPipeline, {
+  observeEvent(input$run_DiffcircaPipeline, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_DiffcircaPipeline(
-      input_data = data,
-      method     = input$DiffcircaPipeline_method,
-      period     = input$Period,
-      # amp.cutoff = input$amp.cutoff,
-      alpha      = input$alpha,
-      alpha.FDR  = input$alpha.FDR,
-      Par        = input$Par,
-      TOJR       = input$TOJR
-    )
-    # 转换category数据结构
-    if (!is.null(result$category)) {
-      category_data <- as.data.frame(t(result$category))
-      colnames(category_data) <- c("Count")
-      category_data$Category <- rownames(category_data)
-      category_data <- category_data[, c("Category", "Count")]
-      category_data <- category_data[order(category_data$Count, decreasing = TRUE), ]
-      rownames(category_data) <- NULL
-      
-      total_genes <- sum(category_data$Count)
-      category_data$Percentage <- round(category_data$Count / total_genes * 100, 2)
-      
-      result$category_transformed <- category_data
-    }
-    
-    rv$results$DiffcircaPipeline <- result
-    rv$run_status$DiffcircaPipeline <- TRUE
-    return(result)
+    withProgress(message = "Running DiffCircaPipeline...", value = 0.5, {
+      tryCatch(run_single_method("DiffcircaPipeline", data, rv, input),
+               error = function(e) showNotification(paste("DiffCircaPipeline failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  DiffcircaPipeline_res <- reactive({
+    req(rv$results$DiffcircaPipeline)
+    rv$results$DiffcircaPipeline
   })
   
   #获取DiffcircaPipeline结果
@@ -3244,40 +3525,17 @@ server <- function(input, output) {
   
   
   ################----调用compareRhythms-----
-  compareRhythms_res <- eventReactive(input$run_compareRhythms, {
+  observeEvent(input$run_compareRhythms, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_compareRhythms(
-      input_data = data,
-      period     = input$Period,
-      method     = input$compareRhythms_method,
-      rhythm_fdr = input$rhythm_fdr,
-      compare_fdr = input$compare_fdr,
-      criterion = input$criterion,
-      schwarz_wt_cutoff = input$schwarz_wt_cutoff,
-      just_classify = input$just_classify,
-      outliers = input$outliers,
-      longitudinal = input$longitudinal,
-      just_rhythms = input$just_rhythms
-    )
-    
-    # 转换category数据结构
-    if (!is.null(result$category)) {
-      category_data <- as.data.frame(t(result$category))
-      colnames(category_data) <- c("Count")
-      category_data$Category <- rownames(category_data)
-      category_data <- category_data[, c("Category", "Count")]
-      category_data <- category_data[order(category_data$Count, decreasing = TRUE), ]
-      rownames(category_data) <- NULL
-      
-      total_genes <- sum(category_data$Count)
-      category_data$Percentage <- round(category_data$Count / total_genes * 100, 2)
-      
-      result$category_transformed <- category_data
-    }
-    rv$results$compareRhythms <- result
-    rv$run_status$compareRhythms <- TRUE
-    return(result)
+    withProgress(message = "Running compareRhythms...", value = 0.5, {
+      tryCatch(run_single_method("compareRhythms", data, rv, input),
+               error = function(e) showNotification(paste("compareRhythms failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  compareRhythms_res <- reactive({
+    req(rv$results$compareRhythms)
+    rv$results$compareRhythms
   })
   
   # 表1: 输出结果
@@ -3505,40 +3763,17 @@ server <- function(input, output) {
   })
   
   ################----调用dryR-----
-  dryR_res <- eventReactive(input$run_dryR, {
+  observeEvent(input$run_dryR, {
     req(uploaded_data())
     data <- as.data.frame(uploaded_data())
-    result <- run_dryR(
-      input_data = data,
-      period     = input$Period,
-      data_type  = input$data_type
-    )
-    # 确保Gene列存在（从行名创建Gene列）
-    if (!is.null(result$results) && !"gene_id" %in% colnames(result$results)) {
-      if (!is.null(rownames(result$results))) {
-        result$results <- cbind(gene_id = rownames(result$results), result$results)
-        rownames(result$results) <- NULL
-      }
-    }
-    
-    # 转换category数据结构（与compareRhythms保持一致）
-    if (!is.null(result$category)) {
-      category_data <- as.data.frame(t(result$category))
-      colnames(category_data) <- c("Count")
-      category_data$Category <- rownames(category_data)
-      category_data <- category_data[, c("Category", "Count")]
-      category_data <- category_data[order(category_data$Count, decreasing = TRUE), ]
-      rownames(category_data) <- NULL
-      
-      total_genes <- sum(category_data$Count)
-      category_data$Percentage <- round(category_data$Count / total_genes * 100, 2)
-      
-      result$category_transformed <- category_data
-    }
-    
-    rv$results$dryR <- result
-    rv$run_status$dryR <- TRUE
-    return(result)
+    withProgress(message = "Running dryR...", value = 0.5, {
+      tryCatch(run_single_method("dryR", data, rv, input),
+               error = function(e) showNotification(paste("dryR failed:", e$message), type = "error", duration = 5))
+    })
+  })
+  dryR_res <- reactive({
+    req(rv$results$dryR)
+    rv$results$dryR
   })
   
   # 表1: 输出结果
@@ -3823,6 +4058,14 @@ server <- function(input, output) {
     })
   })
   
+  # 确保各方法结果输出在 tab 隐藏时也能随 rv$results 更新，避免批量运行后切换 tab 不显示结果
+  outputOptions(output, "dodr_result", suspendWhenHidden = FALSE)
+  outputOptions(output, "limorhyde_result", suspendWhenHidden = FALSE)
+  outputOptions(output, "circacompare_result", suspendWhenHidden = FALSE)
+  outputOptions(output, "diffcircadian_result", suspendWhenHidden = FALSE)
+  outputOptions(output, "DiffcircaPipeline_result", suspendWhenHidden = FALSE)
+  outputOptions(output, "compareRhythms_result", suspendWhenHidden = FALSE)
+  outputOptions(output, "dryR_result", suspendWhenHidden = FALSE)
 }
 
 shinyApp(ui, server)
