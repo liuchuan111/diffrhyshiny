@@ -41,6 +41,7 @@ source("methods/batch_runner.R")
 source("methods/plot_line.R")
 source("methods/plot_curve.R")
 source("methods/meta_pvalue.R")
+source("methods/meta_pvalue_mesor.R")
 source("tutorial_ui.R")
 
 options(shiny.maxRequestSize = 50*1024^2)  # 允许最大上传文件为50MB
@@ -1767,6 +1768,19 @@ ui <- tagList(
                               )
                             )
                           ),
+                          # Mesor meta-analysis结果 - 直接显示（如果已计算所有基因的mesor meta p-value）
+                          conditionalPanel(
+                            condition = "output.metaPAllMesorResultsAvailable",
+                            div(
+                              style = "margin-top: 15px; display: flex; align-items: center; gap: 15px;",
+                              h5(tagList("Meta p-value for mesor (multiple methods combined):"), 
+                                 style = "color: #f39c12; margin: 0;"),
+                              div(
+                                style = "font-size: 18px; font-weight: 600; color: #e74c3c;",
+                                textOutput("metaPvalueMesorDisplay")
+                              )
+                            )
+                          ),
                           # 模型选择方法表格
                           h5(tagList("Model Selection Methods"), style = "color: #3498db; margin-top: 30px;"),
                           DTOutput("modelSelectionTable")
@@ -1790,12 +1804,12 @@ ui <- tagList(
                         collapsible = TRUE,
                         div(
                           style = "padding: 15px;",
-                          p("Calculate and download meta p-values for all genes using multiple methods.",
+                          p("Calculate and download meta p-values for rhythm and mesor differences across all genes using multiple methods.",
                             style = "color: #6c757d; margin-bottom: 15px;"),
                           
                           # 计算按钮区域
                           conditionalPanel(
-                            condition = "!output.metaPAllResultsAvailable",
+                            condition = "!output.metaPAllResultsAvailable && !output.metaPAllMesorResultsAvailable",
                             div(
                               style = "text-align: center; margin-bottom: 15px;",
                               actionButton("calculateAllMetaP", 
@@ -1806,7 +1820,7 @@ ui <- tagList(
                           
                           # 下载按钮区域
                           conditionalPanel(
-                            condition = "output.metaPAllResultsAvailable",
+                            condition = "output.metaPAllResultsAvailable || output.metaPAllMesorResultsAvailable",
                             div(
                               style = "text-align: left;",
                               div(
@@ -1841,6 +1855,7 @@ server <- function(input, output, session) {
     run_status = list(),   # 存储运行状态
     selected_gene = NULL,  # 存储当前选中的基因
     meta_p_all_results = NULL,  # 批量计算的所有基因 meta-P 结果
+    meta_p_mesor_all_results = NULL,  # 批量计算的所有基因 mesor meta-P 结果
     current_batch_method = NULL,  # 当前批量运行中正在执行的方法
     batch_running = FALSE,   # 批量运行是否进行中
     batch_stop_requested = FALSE  # 是否请求中断批量运行
@@ -1853,6 +1868,7 @@ server <- function(input, output, session) {
     rv$run_status <- list()
     rv$selected_gene <- NULL
     rv$meta_p_all_results <- NULL
+    rv$meta_p_mesor_all_results <- NULL
     rv$current_batch_method <- NULL
     rv$batch_running <- FALSE
     rv$batch_stop_requested <- FALSE
@@ -2507,15 +2523,19 @@ server <- function(input, output, session) {
     
   # --------Meta p-value 计算可用性检查------------
   output$metaPvalueCalculationAvailable <- reactive({
-    # 检查是否至少有>=2个方法已运行（无需选中基因，进入Summary页面即可显示）
+    # 检查是否至少有>=2个节律方法已运行，或>=2个mesor方法已运行
     supported_methods <- c("DODR", "LimoRhyde", "circacompare", 
                            "diffcircadian", "DiffcircaPipeline")
+    mesor_methods <- c("circacompare", "diffcircadian", "DiffcircaPipeline")
     
     n_ready <- sum(sapply(supported_methods, function(method) {
       isTRUE(rv$run_status[[method]])
     }))
+    n_mesor_ready <- sum(sapply(mesor_methods, function(method) {
+      isTRUE(rv$run_status[[method]])
+    }))
     
-    return(n_ready >= 2)
+    return(n_ready >= 2 || n_mesor_ready >= 2)
   })
   outputOptions(output, "metaPvalueCalculationAvailable", suspendWhenHidden = FALSE)
   
@@ -2530,6 +2550,16 @@ server <- function(input, output, session) {
   })
   outputOptions(output, "metaPAllResultsAvailable", suspendWhenHidden = FALSE)
   
+  # 批量 mesor meta-pvalue 结果是否可用（控制下载按钮显示）
+  output$metaPAllMesorResultsAvailable <- reactive({
+    mesor_methods <- c("circacompare", "diffcircadian", "DiffcircaPipeline")
+    n_ready <- sum(sapply(mesor_methods, function(method) {
+      isTRUE(rv$run_status[[method]])
+    }))
+    return(n_ready >= 2 && !is.null(rv$meta_p_mesor_all_results))
+  })
+  outputOptions(output, "metaPAllMesorResultsAvailable", suspendWhenHidden = FALSE)
+  
   # 显示meta p-value值（从批量计算结果中获取当前基因的值）
   output$metaPvalueDisplay <- renderText({
     req(rv$selected_gene)
@@ -2538,6 +2568,30 @@ server <- function(input, output, session) {
     gene <- rv$selected_gene
     if (gene %in% rv$meta_p_all_results$gene_id) {
       meta_pval <- rv$meta_p_all_results[rv$meta_p_all_results$gene_id == gene, "meta_pvalue"][1]
+      
+      if (is.na(meta_pval) || is.null(meta_pval)) {
+        return("Not available")
+      } else {
+        # 格式化p值显示
+        if (meta_pval < 0.001) {
+          return(format(meta_pval, scientific = TRUE, digits = 3))
+        } else {
+          return(sprintf("%.4f", meta_pval))
+        }
+      }
+    } else {
+      return("Not available")
+    }
+  })
+  
+  # 显示 mesor meta p-value 值（从批量计算结果中获取当前基因的值）
+  output$metaPvalueMesorDisplay <- renderText({
+    req(rv$selected_gene)
+    req(rv$meta_p_mesor_all_results)
+    
+    gene <- rv$selected_gene
+    if (gene %in% rv$meta_p_mesor_all_results$gene_id) {
+      meta_pval <- rv$meta_p_mesor_all_results[rv$meta_p_mesor_all_results$gene_id == gene, "meta_pvalue_mesor"][1]
       
       if (is.na(meta_pval) || is.null(meta_pval)) {
         return("Not available")
@@ -2564,7 +2618,12 @@ server <- function(input, output, session) {
       isTRUE(rv$run_status[[method]])
     }))
     
-    if (n_ready < 2) {
+    mesor_methods <- c("circacompare", "diffcircadian", "DiffcircaPipeline")
+    n_mesor_ready <- sum(sapply(mesor_methods, function(method) {
+      isTRUE(rv$run_status[[method]])
+    }))
+    
+    if (n_ready < 2 && n_mesor_ready < 2) {
       showNotification("At least 2 methods need to be completed to calculate meta p-values.", 
                        type = "warning", duration = 5)
       return()
@@ -2578,15 +2637,27 @@ server <- function(input, output, session) {
       DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
     )
     
+    mesor_results_list <- list(
+      circacompare     = if (isTRUE(rv$run_status$circacompare)) rv$results$circacompare else NULL,
+      diffcircadian    = if (isTRUE(rv$run_status$diffcircadian)) rv$results$diffcircadian else NULL,
+      DiffcircaPipeline = if (isTRUE(rv$run_status$DiffcircaPipeline)) rv$results$DiffcircaPipeline$full_merged else NULL
+    )
+    
     withProgress(message = "Calculating meta p-values for all genes...", value = 0, {
       tryCatch({
-        rv$meta_p_all_results <- run_meta_p_all(uploaded_data(), results_list)
-        showNotification(paste("Meta p-value calculation completed for", nrow(rv$meta_p_all_results), "genes."), 
+        if (n_ready >= 2) {
+          rv$meta_p_all_results <- run_meta_p_all(uploaded_data(), results_list)
+        }
+        if (n_mesor_ready >= 2) {
+          rv$meta_p_mesor_all_results <- run_meta_p_mesor_all(uploaded_data(), mesor_results_list)
+        }
+        showNotification("Meta p-value calculation completed.", 
                         type = "message", duration = 5)
       }, error = function(e) {
         showNotification(paste("Error in batch meta p-value calculation:", e$message),
                          type = "error", duration = 8)
         rv$meta_p_all_results <- NULL
+        rv$meta_p_mesor_all_results <- NULL
       })
     })
   })
@@ -2594,6 +2665,7 @@ server <- function(input, output, session) {
   # 重新计算所有基因Meta p-value按钮事件
   observeEvent(input$recalculateAllMetaP, {
     rv$meta_p_all_results <- NULL
+    rv$meta_p_mesor_all_results <- NULL
   })
   
     # --------显示假设检验方法结果表格--------
@@ -4010,9 +4082,33 @@ server <- function(input, output, session) {
       paste0("meta_pvalue_results_", Sys.Date(), ".csv")
     },
     content = function(file) {
-      req(rv$meta_p_all_results)
       tryCatch({
-        write.csv(rv$meta_p_all_results, file, row.names = FALSE)
+        result_df <- rv$meta_p_all_results
+        # 如果 mesor meta p-value 已计算，按 gene_id 对齐后追加到同一 CSV
+        if (!is.null(rv$meta_p_mesor_all_results) && nrow(rv$meta_p_mesor_all_results) > 0) {
+          mesor_df <- rv$meta_p_mesor_all_results
+          # 避免 gene_id 重复：先去掉 mesor 表的 gene_id 列
+          mesor_df <- mesor_df[, !colnames(mesor_df) %in% "gene_id", drop = FALSE]
+          if (!is.null(result_df) && nrow(result_df) > 0) {
+            idx <- match(result_df$gene_id, rv$meta_p_mesor_all_results$gene_id)
+            for (col in colnames(mesor_df)) {
+              result_df[[col]] <- mesor_df[[col]][idx]
+            }
+          } else {
+            # 只有 mesor 结果时直接以 mesor 表为输出
+            result_df <- rv$meta_p_mesor_all_results
+          }
+        }
+        if (is.null(result_df) || nrow(result_df) == 0) {
+          stop("No meta p-value results available for download.")
+        }
+        # 如果存在 meta_pvalue_mesor 列，将其移到最后一列
+        if ("meta_pvalue_mesor" %in% colnames(result_df)) {
+          cols <- colnames(result_df)
+          cols <- c(setdiff(cols, "meta_pvalue_mesor"), "meta_pvalue_mesor")
+          result_df <- result_df[, cols, drop = FALSE]
+        }
+        write.csv(result_df, file, row.names = FALSE)
       }, error = function(e) {
         stop("Failed to write CSV file: ", e$message)
       })
