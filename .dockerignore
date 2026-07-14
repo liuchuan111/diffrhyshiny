@@ -1,0 +1,23 @@
+# Files and directories that should NOT enter the Docker build context
+
+# Git
+.git
+.gitignore
+
+# RStudio / R local state
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Deployment configs not needed inside the image
+rsconnect/
+.shinyappsignore
+
+# Documentation and orchestration not needed at runtime
+README.md
+docker-compose.yml
+
+# Archives
+*.tar.gz
+*.zip

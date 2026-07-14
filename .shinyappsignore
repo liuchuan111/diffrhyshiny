@@ -1,0 +1,23 @@
+# Files and directories that should NOT be bundled when deploying to shinyapps.io
+
+# Git
+.git
+.gitignore
+
+# RStudio / R local state
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# Docker build files — shinyapps.io does not need them
+Dockerfile
+.dockerignore
+docker-compose.yml
+install_packages.R
+
+# Local deployment metadata and credentials
+rsconnect/
+
+# Project documentation not needed at runtime
+README.md

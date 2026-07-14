@@ -1,4 +1,12 @@
+# R / RStudio local state
 .Rproj.user
 .Rhistory
 .RData
 .Ruserdata
+
+# shinyapps.io / rsconnect deployment credentials and local state
+rsconnect/
+
+# Secrets / environment variables
+.Renviron
+.httr-oauth

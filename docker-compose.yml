@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  diffrhyshiny:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: diffrhyshiny:v1.0.0
+    container_name: diffrhyshiny
+    ports:
+      - "8989:3838"
+    environment:
+      # Match the install_packages.R setting: do not auto-upgrade already installed deps
+      - R_REMOTES_UPGRADE=never
+    restart: unless-stopped
