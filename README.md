@@ -6,6 +6,8 @@
 
 DiffRhyShiny has been deployed to the shinyapps.io platform at <https://omicsai.shinyapps.io/diffrhyshiny/>. Click the link to use it directly.
 
+> **Note:** The online version is best suited for datasets with up to a few hundred genes due to the computational resource limits of the free shinyapps.io hosting plan. For larger datasets, please deploy the app locally (see [2. Local Usage](#2local-usage)) or run it via Docker (see [3. Docker Usage](#3docker-usage)).
+
 ## 2.Local Usage
 
 ### Step 1: Install R and RStudio
@@ -117,4 +119,55 @@ Navigate to the project folder and use one of these methods to start the app:
     # Example:
     shiny::runApp('path/to/diffrhyshiny') 
     ```
+
+## 3.Docker Usage
+
+A pre-built Docker image is provided as a compressed archive (`diffrhyshiny_v1.0.0.tar.gz`) attached to the [GitHub Releases](https://github.com/liuchuan111/diffrhyshiny/releases) page of this repository. Using Docker avoids the need to manually install R and all the required packages.
+
+### Step 1: Install Docker
+
+Please visit <https://docs.docker.com/get-docker/> to install Docker on your system.
+
+### Step 2: Download the Image Archive
+
+Download `diffrhyshiny_v1.0.0.tar.gz` from the [Releases](https://github.com/liuchuan111/diffrhyshiny/releases) page.
+
+### Step 3: Load the Image
+
+```bash
+docker load < diffrhyshiny_v1.0.0.tar.gz
+```
+
+After loading, verify the image is available:
+
+```bash
+docker images diffrhyshiny
+```
+
+### Step 4: Run the Container
+
+```bash
+docker run -d --name diffrhyshiny -p 3838:3838 diffrhyshiny:v1.0.0
+```
+
+* `-p 3838:3838` maps the container's port to your local machine. Change the first number (e.g. `-p 8989:3838`) if port `3838` is already in use.
+* `-d` runs the container in the background.
+
+### Step 5: Open the App
+
+Open your browser and navigate to:
+
+```
+http://localhost:3838
+```
+
+(or the port you specified in Step 4).
+
+If you deployed the container on a remote server, replace `localhost` with the server's IP address, e.g. `http://<server-ip>:3838` (make sure the corresponding port is open in the server's firewall/security group).
+
+### Stopping the Container
+
+```bash
+docker stop diffrhyshiny
+```
 
