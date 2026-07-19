@@ -43,9 +43,9 @@ install.packages('limorhyde')
 install.packages('limorhyde2')
 #compareRhythms
 devtools::install_github("cran/npsm")
-options(download.file.method = "wininet")### 帮助加速下载
+options(download.file.method = "wininet")  # Helps speed up downloads
 devtools::install_github("bharathananth/compareRhythms", build_vignettes = TRUE, dependencies = TRUE)
-#remotes::install_local("D:/Downloads/compareRhythms.tar.gz", dependencies = TRUE, build_vignettes = TRUE)#如果一直不下来，手动下载
+#remotes::install_local("D:/Downloads/compareRhythms.tar.gz", dependencies = TRUE, build_vignettes = TRUE) # If the download keeps failing, download it manually
 #DCP
 devtools::install_github("ricardo-bion/ggradar") 
 devtools::install_github("Caleb-Huo/differentialR2") 
