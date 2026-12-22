@@ -2,8 +2,7 @@
 #shiny/plot_curve.R
 
 run_curve <- function(selected_gene, input_data) {
-  # library(ggplot2)
-  # library(circacompare)
+  `%>%` <- magrittr::`%>%`
 
   #数据输入后，第一列就是基因名
   gene_names <- input_data[[1]]
@@ -38,7 +37,7 @@ run_curve <- function(selected_gene, input_data) {
   gene_long <- as.data.frame(gene_long)
  
 #circacompre计算参数
-out <- circacompare(x = gene_long, col_time = "time", col_group = "group",col_outcome = "expression",
+out <- circacompare::circacompare(x = gene_long, col_time = "time", col_group = "group",col_outcome = "expression",
                     period = 24, alpha_threshold = 1) 
 # 修改图形
 plot_curve <- out[[1]]
@@ -53,33 +52,33 @@ if (!is.null(plot_curve$scales) && length(plot_curve$scales$scales) > 0) {
 }
 
 plot_curve <- plot_curve +
-  scale_colour_manual(values = c("black", "red")) + # 新的颜色
-  labs(
+  ggplot2::scale_colour_manual(values = c("black", "red")) + # 新的颜色
+  ggplot2::labs(
     title = paste("Gene:", selected_gene),
     y = "Expression Value", 
     x = "Time (hours)",
     color = "Group"
   ) +
-  theme_minimal() +
-  theme(
+  ggplot2::theme_minimal() +
+  ggplot2::theme(
     legend.position = "right",  # 将图例放在右侧
-    panel.grid.major = element_blank(),  # 删除主要网格线
-    panel.grid.minor = element_blank(),  # 删除次要网格线
-    axis.line = element_line(color = "black", linewidth = 0.5),# 坐标轴线
-    axis.ticks = element_line(color = "black", linewidth = 0.5),# 坐标轴刻度线
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank(),
+    axis.line = ggplot2::element_line(color = "black", linewidth = 0.5),# 坐标轴线
+    axis.ticks = ggplot2::element_line(color = "black", linewidth = 0.5),# 坐标轴刻度线
     # 放大坐标轴刻度值
-    axis.text = element_text(size = 14, color = "black"),  # 坐标轴刻度文字
-    axis.text.x = element_text(size = 14, color = "black"), # X轴刻度文字
-    axis.text.y = element_text(size = 14, color = "black"), # Y轴刻度文字
+    axis.text = ggplot2::element_text(size = 14, face = "bold", color = "black"),
+    axis.text.x = ggplot2::element_text(size = 14, face = "bold", color = "black"),
+    axis.text.y = ggplot2::element_text(size = 14, face = "bold", color = "black"),
     # 放大坐标轴标签
-    axis.title = element_text(size = 16, color = "black"), # 坐标轴标题
-    axis.title.x = element_text(size = 16, color = "black"), # X轴标题
-    axis.title.y = element_text(size = 16, color = "black"), # Y轴标题
+    axis.title = ggplot2::element_text(size = 16, face = "bold"),
+    axis.title.x = ggplot2::element_text(size = 16, face = "bold"),
+    axis.title.y = ggplot2::element_text(size = 16, face = "bold"),
     # 放大图表标题
-    plot.title = element_text(size = 18, face = "bold", hjust = 0),
+    plot.title = ggplot2::element_text(size = 18, face = "bold", hjust=0),
     # 放大图例文字
-    legend.text = element_text(size = 14),
-    legend.title = element_text(size = 16)
+    legend.text = ggplot2::element_text(size = 14),
+    legend.title = ggplot2::element_text(size = 16)
   )
        
 return(plot_curve)

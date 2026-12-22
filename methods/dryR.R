@@ -1,8 +1,6 @@
 
 #shiny/dryR.R
 
-library(dryR)
-library(stringr)
 
 # setwd("/home/liulu/paper/shiny/7methods_app/")
 # input_data <- read.csv("~/paper/01evalue_code/01find_fliter_pipeline/01pipeline_data.csv", header = TRUE)
@@ -25,7 +23,7 @@ run_dryR <- function(input_data, period, data_type) {
   }
   
   #提取两组时间排序的表达矩阵、两组时间向量、两组分组
-  exp_design <- str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
+  exp_design <- stringr::str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
   exp_design <- as.data.frame(exp_design, stringsAsFactors=TRUE) #转化成数据框
   if (ncol(exp_design) == 3) {
     colnames(exp_design) <- c("group", "time", "rep")
@@ -45,11 +43,11 @@ run_dryR <- function(input_data, period, data_type) {
   #  data_type 来指定数据类型： "count" 或 "normal"
   if (data_type == "count") {
     # Count data 使用 dryseq()
-    result <- dryseq(input_data, group, time, period = period)
+    result <- dryR::dryseq(input_data, group, time, period = period)
     result <- result[["parameters"]]
   } else if (data_type == "normal") {
     # normal-distribution 使用 drylm()
-    result <- drylm(input_data, group, time, period = period)
+    result <- dryR::drylm(input_data, group, time, period = period)
     result <- result[["parameters"]]
   } else {
     stop("Please check whether the data is 'count' or 'normal'.")

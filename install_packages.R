@@ -86,6 +86,8 @@ cran_pkgs <- c(
   "tidyverse",
   "dplyr",
   "tidyr",
+  "foreach",
+  "magrittr",
   "nloptr",
   "ggplot2"
 )

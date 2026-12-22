@@ -2,8 +2,6 @@
 ################
 #shiny/DiffcircaPipeline.R
 ################
-library(DiffCircaPipeline)
-library(dplyr)
 
 # #DCP_Rhythmicity的参数
 # method = "Sidak_FS"
@@ -64,7 +62,7 @@ DCP_group2 = list(data = as.data.frame(group2_expr),
                   time = time2, 
                   gname = rownames(group2_expr))
 
-DCP_result = DCP_Rhythmicity(DCP_group1, DCP_group2,
+DCP_result = DiffCircaPipeline::DCP_Rhythmicity(DCP_group1, DCP_group2,
                              method = method,
                              period = period,
                              alpha = alpha,
@@ -78,9 +76,9 @@ if (TOJR == "DCP_result$rhythm.joint$TOJR") {
 }
 
 #对RhyI、RhyII、Roth计算拟合度
-DCP_fit= DCP_DiffR2(DCP_result,TOJR = TOJR_vec)
+DCP_fit= DiffCircaPipeline::DCP_DiffR2(DCP_result,TOJR = TOJR_vec)
 #对Both计算参数
-DCP_parameter = DCP_DiffPar(DCP_result,Par = Par, TOJR = TOJR_vec)
+DCP_parameter = DiffCircaPipeline::DCP_DiffPar(DCP_result,Par = Par, TOJR = TOJR_vec)
 
 
 #--------------结果合并--------------

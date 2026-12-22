@@ -2,7 +2,6 @@
 
 
 
-library(DODR)
 run_dodr <- function(input_data, period, method) {
   
   # input_data <- read.csv("/home/liulu/paper/diffrhyshiny/data/example.csv", header = TRUE, row.names = 1)
@@ -49,7 +48,7 @@ run_dodr <- function(input_data, period, method) {
   times2 <- group2_data$time
   ##----------3.计算----------
   dodr_result <- withCallingHandlers(
-    dodr(group1_expr, group2_expr, times1, times2, period = period, method = method),
+    DODR::dodr(group1_expr, group2_expr, times1, times2, period = period, method = method),
     warning = function(w) {
       if (grepl("Convergence status not zero", conditionMessage(w), fixed = TRUE) ||
           grepl("rfit: Convergence status not zero", conditionMessage(w), fixed = TRUE)) {

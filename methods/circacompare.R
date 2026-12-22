@@ -1,5 +1,4 @@
 # shiny/circacompare.R
-library(circacompare)
 
 run_circacompare <- function(input_data, period) {
   

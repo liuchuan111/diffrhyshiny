@@ -1,8 +1,6 @@
 
 #shiny/compareRhythms.R
 
-library(compareRhythms)
-library(tidyverse)
 
 
 run_compareRhythms <- function(input_data, period, method, rhythm_fdr,compare_fdr,
@@ -27,7 +25,7 @@ if (length(groups_order) != 2) {
   ))
 }
 #--------------构造metadata(exp_design)---------------
-exp_design <- str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
+exp_design <- stringr::str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
 exp_design <- as.data.frame(exp_design, stringsAsFactors=TRUE) #转化成数据框
 if (ncol(exp_design) == 3) {
   colnames(exp_design) <- c("group", "time", "rep")
@@ -51,7 +49,7 @@ nrow(exp_design) == ncol(input_data)
 class(exp_design) #[1] "data.frame"
 class(input_data) #[1] "matrix" "array" 
 #--------- 2.运算-----------
-results <- compareRhythms(data=input_data, exp_design = exp_design, period = period,
+results <- compareRhythms::compareRhythms(data=input_data, exp_design = exp_design, period = period,
                           lengths = NULL,
                           method = method,
                           rhythm_fdr = rhythm_fdr,

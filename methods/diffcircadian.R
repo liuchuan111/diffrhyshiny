@@ -1,7 +1,5 @@
 
 
-library(diffCircadian)
-library(nloptr)
 
 # input_data <- read.csv("/home/liulu/paper/diffrhyshiny/data/example.csv", header = TRUE, row.names = 1)
 # type <- "all"
@@ -73,7 +71,7 @@ run_diffcircadian <- function(input_data, period, method, type) {
     )
     for(i in 1:nrow(dat)){
       gene_i <- as.numeric(dat[i, ])
-      gLR <- LR_rhythmicity(time, gene_i)
+      gLR <- diffCircadian::LR_rhythmicity(time, gene_i)
       res$pvalue[i] <- gLR$pvalue
       res$peakTime[i] <- gLR$peakTime
     }
@@ -107,7 +105,7 @@ run_diffcircadian <- function(input_data, period, method, type) {
     yy_group1 <- as.numeric(group1_expr[i, ])
     yy_group2 <- as.numeric(group2_expr[i, ])
     
-    adiff <- LR_diff(time1, yy_group1, time2, yy_group2, type = type, method = method, period = period)
+    adiff <- diffCircadian::LR_diff(time1, yy_group1, time2, yy_group2, type = type, method = method, period = period)
     
     for(metric in metrics){
       col1 <- paste0(metric, "(", groups_order[1], ")")

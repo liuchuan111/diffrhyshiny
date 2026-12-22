@@ -59,38 +59,14 @@ install.packages("stringr")
 install.packages("tidyverse")
 install.packages("dplyr")
 install.packages("tidyr")
+install.packages("foreach")
+install.packages("magrittr")
 install.packages("nloptr")
 install.packages("ggplot2")
 ```
 
-```
-library(shiny)
-library(shinydashboard)
-library(DT)
-library(shinycssloaders)
-library(shinyWidgets)
-library(fresh) 
-library(plotly)
+The app loads interface packages at startup. It loads each analysis method and its installed packages on first use in the current R process. The first run of a method may take longer than subsequent runs. **Run Selected Methods** runs the selected methods sequentially and uses the same on-demand loading as the individual method buttons.
 
-library(DODR)
-library(circacompare)
-library(diffCircadian)
-library(dryR)
-library(limorhyde)
-library(limorhyde2)
-library(compareRhythms)
-library(DiffCircaPipeline)
-
-library(EmpiricalBrownsMethod)
-library(data.table)
-library(stringr)
-library(limma)
-library(tidyverse)
-library(dplyr)
-library(tidyr)
-library(nloptr)
-library(ggplot2)
-```
 ### Step 3: Download the Repository
 
 You can obtain the source code using one of the two methods below:

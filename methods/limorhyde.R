@@ -1,10 +1,6 @@
 # shiny/limorhyde.R
-library(data.table)
-library(limma)
-library(limorhyde)
-library(limorhyde2)
-library(dplyr)
-library(tidyr)
+# This script uses data.table syntax from an app-local environment.
+.datatable.aware <- TRUE
 
 # setwd("/home/liulu/paper/shiny/7methods_app/")
 # input_data <- read.csv("~/paper/01evalue_code/01find_fliter_pipeline/01pipeline_data.csv", header = TRUE)
@@ -14,6 +10,8 @@ library(tidyr)
 
 # # 通用函数：输入原始表达数据、时间、分组即可
 run_limorhyde <- function(input_data, period, nKnots) {
+  `%>%` <- magrittr::`%>%`
+  `%do%` <- foreach::`%do%`
   # -------- 1.数据读取进来，整理成limorhyde需要的格式 --------
   # 确保 geneid 在行名
   if (!is.null(input_data[[1]])) {
@@ -29,7 +27,7 @@ run_limorhyde <- function(input_data, period, nKnots) {
   }
   
   #--------------构造metadata(exp_design)---------------
-  exp_design <- str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
+  exp_design <- stringr::str_split(colnames(input_data), "_", simplify = TRUE)     # 按照 _分割名字，读取信息
   exp_design <- as.data.frame(exp_design, stringsAsFactors=TRUE) #转化成数据框
   if (ncol(exp_design) == 3) {
     colnames(exp_design) <- c("cond", "time", "rep")
@@ -44,50 +42,50 @@ run_limorhyde <- function(input_data, period, nKnots) {
   exp_design$sample = col_names
 
   # 添加 limorhyde 时间变量
-  exp_design <- cbind(exp_design, limorhyde(exp_design$time, "time_", period = period))
-  exp_design <- as.data.table(exp_design)
+  exp_design <- cbind(exp_design, limorhyde::limorhyde(exp_design$time, "time_", period = period))
+  exp_design <- data.table::as.data.table(exp_design)
 
   #=======单组节律p值==============
-  rhyLimma = foreach(condNow = unique(exp_design$cond), .combine = rbind) %do% {
+  rhyLimma = foreach::foreach(condNow = unique(exp_design$cond), .combine = rbind) %do% {
     design = model.matrix(~ time_cos + time_sin, data =exp_design[cond == condNow])
-    fit = lmFit(input_data[, exp_design$cond == condNow], design)
-    fit = eBayes(fit, trend = TRUE)
-    rhyNow = data.table(topTable(fit, coef = 2:3, number = Inf), keep.rownames = TRUE)
-    setnames(rhyNow, 'rn', 'gene_id')
+    fit = limma::lmFit(input_data[, exp_design$cond == condNow], design)
+    fit = limma::eBayes(fit, trend = TRUE)
+    rhyNow = data.table::data.table(limma::topTable(fit, coef = 2:3, number = Inf), keep.rownames = TRUE)
+    data.table::setnames(rhyNow, 'rn', 'gene_id')
     rhyNow[, cond := condNow]}
 
   rhyLimma_group1 <- rhyLimma[rhyLimma$cond == groups_order[1], ]
   rhyLimma_group2 <- rhyLimma[rhyLimma$cond == groups_order[2], ]
-  rhyLimma_group1 <- rhyLimma_group1 %>% arrange(gene_id)
-  rhyLimma_group2 <- rhyLimma_group2 %>% arrange(gene_id)
+  rhyLimma_group1 <- rhyLimma_group1 %>% dplyr::arrange(gene_id)
+  rhyLimma_group2 <- rhyLimma_group2 %>% dplyr::arrange(gene_id)
   
  
   #=======Limorhyde1计算============
   # 构建设计矩阵 
   design <- model.matrix(~ cond * (time_cos + time_sin), data = exp_design)
   design <- data.frame(design)
-  fit <- lmFit(input_data, design)          # 拟合线性模型
-  fit <- eBayes(fit, trend = TRUE)          # 稳定方差估计
+  fit <- limma::lmFit(input_data, design)          # 拟合线性模型
+  fit <- limma::eBayes(fit, trend = TRUE)          # 稳定方差估计
   # 提取差异节律结果
   coef_idx <- grep("cond.*time_", colnames(design))  # 自动找cond:timesin、cond:timecos
-  drLimma <- data.table(topTable(fit, coef = coef_idx, number = Inf), keep.rownames = TRUE)
-  setnames(drLimma, "rn", "feature")
+  drLimma <- data.table::data.table(limma::topTable(fit, coef = coef_idx, number = Inf), keep.rownames = TRUE)
+  data.table::setnames(drLimma, "rn", "feature")
   
   #=======Limorhyde2计算=============
-  fit2 = getModelFit(input_data, exp_design, nKnots=nKnots, condColname = 'cond')
+  fit2 = limorhyde2::getModelFit(input_data, exp_design, nKnots=nKnots, condColname = 'cond')
   #计算后验拟合
-  fit2 = getPosteriorFit(fit2)
+  fit2 = limorhyde2::getPosteriorFit(fit2)
   #单组节律，rhyStats整理格式
-  rhyStats = getRhythmStats(fit2)
+  rhyStats = limorhyde2::getRhythmStats(fit2)
   rhyStats_wide <- rhyStats %>%
-    pivot_wider(
+    tidyr::pivot_wider(
       id_cols = feature,  # 每个 feature 一行
       names_from = cond,  # cond 的两个组展开为列后缀
       values_from = c(peak_phase, peak_value, trough_phase, trough_value, peak_trough_amp, mesor),
       names_glue = "{.value}({cond})"  # 控制新列名格式
     )
   #两组参数差异，没有p值，只有相减的值
-  diffRhyStats = getDiffRhythmStats(fit2, rhyStats)
+  diffRhyStats = limorhyde2::getDiffRhythmStats(fit2, rhyStats)
   
   #=======整理结果=========
   # ---------只保留需要的列

@@ -126,7 +126,7 @@ run_meta_p_mesor <- function(selected_gene, input_data, results_list) {
 
   # 使用 Kost 方法计算综合 p 值
   tryCatch({
-    meta_pvalue <- kostsMethod(data_mat_for_kost, valid_pvals_subset, extra_info = FALSE)
+    meta_pvalue <- EmpiricalBrownsMethod::kostsMethod(data_mat_for_kost, valid_pvals_subset, extra_info = FALSE)
     return(meta_pvalue)
   }, error = function(e) {
     # 备选方案：使用 Fisher 方法

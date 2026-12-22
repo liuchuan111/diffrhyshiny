@@ -1,4 +1,3 @@
-options(repos = BiocManager::repositories())
 library(shiny)
 library(shinydashboard)
 library(DT)
@@ -7,42 +6,10 @@ library(shinyWidgets)
 library(fresh) 
 library(plotly)
 
-library(DODR)
-library(circacompare)
-library(diffCircadian)
-library(dryR)
-library(limorhyde)
-library(limorhyde2)
-library(compareRhythms)
-library(DiffCircaPipeline)
 
-library(EmpiricalBrownsMethod)
-library(data.table)
-library(stringr)
-library(limma)
-library(tidyverse)
-library(dplyr)
-library(tidyr)
-library(nloptr)
-library(ggplot2)
-
-
-source("On-Off_SwitchButton/Rsource/SwitchButton.R")#引入开关控件
-
-# 类似地加载其他文件
-source("methods/dodr.R")
-source("methods/limorhyde.R")
-source("methods/circacompare.R")
-source("methods/diffcircadian.R")
-source("methods/compareRhythms.R")
-source("methods/DiffcircaPipeline.R")
-source("methods/dryR.R")
-source("methods/batch_runner.R")
-source("methods/plot_line.R")
-source("methods/plot_curve.R")
-source("methods/meta_pvalue.R")
-source("methods/meta_pvalue_mesor.R")
-source("tutorial_ui.R")
+source("On-Off_SwitchButton/Rsource/SwitchButton.R", local = TRUE)
+source("methods/batch_runner.R", local = TRUE)
+source("tutorial_ui.R", local = TRUE)
 
 options(shiny.maxRequestSize = 50*1024^2)  # 允许最大上传文件为50MB
 
@@ -2376,12 +2343,13 @@ server <- function(input, output, session) {
     req(rv$selected_gene, uploaded_data())
     # 调用折线图函数
     tryCatch({
+      run_plotline <- load_plot_bundle("line")
       run_plotline(selected_gene = rv$selected_gene, input_data = uploaded_data())
     }, error = function(e) {
       # 如果出错，显示错误信息
-      ggplot() + 
-        annotate("text", x = 0.5, y = 0.5, label = paste("Error:", e$message), linewidth = 6) +
-        theme_void()
+      ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5, label = paste("Error:", e$message), linewidth = 6) +
+        ggplot2::theme_void()
     })
   })
   
@@ -2397,34 +2365,35 @@ server <- function(input, output, session) {
     content = function(file) {
       tryCatch({
         # 获取当前绘图
+        run_plotline <- load_plot_bundle("line")
         p <- run_plotline(selected_gene = rv$selected_gene, input_data = uploaded_data())
         file_ext <- tools::file_ext(file)
         if (tolower(file_ext) %in% c("png", "jpg", "jpeg", "tiff", "bmp")) {
           # 保存为栅格图像
-          ggsave(file, plot = p, 
+          ggplot2::ggsave(file, plot = p,
                  width = 10, height = 6, dpi = 300,
                  bg = "white", device = file_ext)
         } else if (tolower(file_ext) == "pdf") {
-          ggsave(file, plot = p, 
+          ggplot2::ggsave(file, plot = p,
                  width = 10, height = 6,
                  device = "pdf")
         } else {
-          ggsave(file, plot = p, 
+          ggplot2::ggsave(file, plot = p,
                  width = 10, height = 6,
                  device = "pdf")
         }
         
       }, error = function(e) {
         # 如果出错，创建一个简单的错误图
-        p_error <- ggplot() + 
-          annotate("text", x = 0.5, y = 0.5, 
+        p_error <- ggplot2::ggplot() +
+          ggplot2::annotate("text", x = 0.5, y = 0.5,
                    label = paste("Error generating plot:", e$message), 
                    size = 6) +
-          theme_void()
+          ggplot2::theme_void()
         if (grepl("\\.pdf$", file, ignore.case = TRUE)) {
-          ggsave(file, plot = p_error, width = 10, height = 6, device = "pdf")
+          ggplot2::ggsave(file, plot = p_error, width = 10, height = 6, device = "pdf")
         } else {
-          ggsave(file, plot = p_error, width = 10, height = 6, dpi = 150, 
+          ggplot2::ggsave(file, plot = p_error, width = 10, height = 6, dpi = 150,
                  bg = "white", device = "png")
         }
       })
@@ -2438,31 +2407,32 @@ server <- function(input, output, session) {
     if (is.null(rv$selected_gene)) {
       # 显示提示信息
       return(
-        ggplot() + 
-          annotate("text", x = 0.5, y = 0.5, 
+        ggplot2::ggplot() +
+          ggplot2::annotate("text", x = 0.5, y = 0.5,
                    label = "Please select a gene from the list to display the curve.", 
                    size = 6) +
-          theme_void()
+          ggplot2::theme_void()
       )
     }
     # 条件2: 检查是否有至少一个方法已运行
     has_method_run <- any(unlist(rv$run_status))
     if (!has_method_run) {
       return(
-        ggplot() + 
-          annotate("text", x = 0.5, y = 0.5, 
+        ggplot2::ggplot() +
+          ggplot2::annotate("text", x = 0.5, y = 0.5,
                    label = "Please run at least one method to display the curve.", 
                    size = 6) +
-          theme_void()
+          ggplot2::theme_void()
       )
     }
     # 调用曲线图函数
     tryCatch({
+      run_curve <- load_plot_bundle("curve")
       run_curve(selected_gene = rv$selected_gene, input_data = uploaded_data())
     }, error = function(e) {
-      ggplot() + 
-        annotate("text", x = 0.5, y = 0.5, label = paste("Error:", e$message), size = 6) +
-        theme_void()
+      ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5, label = paste("Error:", e$message), size = 6) +
+        ggplot2::theme_void()
     })
   })
   
@@ -2487,34 +2457,35 @@ server <- function(input, output, session) {
       }
       #保存图片
       tryCatch({
+        run_curve <- load_plot_bundle("curve")
         p <- run_curve(selected_gene = rv$selected_gene, input_data = uploaded_data())
         file_ext <- tools::file_ext(file)
         if (tolower(file_ext) %in% c("png", "jpg", "jpeg", "tiff", "bmp")) {
-          ggsave(file, plot = p, 
+          ggplot2::ggsave(file, plot = p,
                  width = 10, height = 6, dpi = 300,
                  bg = "white", device = file_ext)
         } else if (tolower(file_ext) == "pdf") {
-          ggsave(file, plot = p, 
+          ggplot2::ggsave(file, plot = p,
                  width = 10, height = 6,
                  device = "pdf")
         } else {
-          ggsave(file, plot = p, 
+          ggplot2::ggsave(file, plot = p,
                  width = 10, height = 6,
                  device = "pdf")
         }
         
       }, error = function(e) {
         # 如果出错，创建一个简单的错误图
-        p_error <- ggplot() + 
-          annotate("text", x = 0.5, y = 0.5, 
+        p_error <- ggplot2::ggplot() +
+          ggplot2::annotate("text", x = 0.5, y = 0.5,
                    label = paste("Error generating plot:", e$message), 
                    size = 6) +
-          theme_void()
+          ggplot2::theme_void()
         # 保存错误图
         if (grepl("\\.pdf$", file, ignore.case = TRUE)) {
-          ggsave(file, plot = p_error, width = 10, height = 6, device = "pdf")
+          ggplot2::ggsave(file, plot = p_error, width = 10, height = 6, device = "pdf")
         } else {
-          ggsave(file, plot = p_error, width = 10, height = 6, dpi = 150, 
+          ggplot2::ggsave(file, plot = p_error, width = 10, height = 6, dpi = 150,
                  bg = "white", device = "png")
         }
       })
@@ -2645,11 +2616,12 @@ server <- function(input, output, session) {
     
     withProgress(message = "Calculating meta p-values for all genes...", value = 0, {
       tryCatch({
+        meta <- load_meta_bundle()
         if (n_ready >= 2) {
-          rv$meta_p_all_results <- run_meta_p_all(uploaded_data(), results_list)
+          rv$meta_p_all_results <- meta$run_meta_p_all(uploaded_data(), results_list)
         }
         if (n_mesor_ready >= 2) {
-          rv$meta_p_mesor_all_results <- run_meta_p_mesor_all(uploaded_data(), mesor_results_list)
+          rv$meta_p_mesor_all_results <- meta$run_meta_p_mesor_all(uploaded_data(), mesor_results_list)
         }
         showNotification("Meta p-value calculation completed.", 
                         type = "message", duration = 5)
@@ -4135,7 +4107,8 @@ server <- function(input, output, session) {
     
     # 计算选定基因的meta p-value
     tryCatch({
-      meta_p <- run_meta_p(
+      meta <- load_meta_bundle()
+      meta_p <- meta$run_meta_p(
         selected_gene = rv$selected_gene,
         input_data = uploaded_data(),
         results_list = list(

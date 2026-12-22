@@ -6,10 +6,7 @@
 # head(input_data)
 
 run_plotline <- function(selected_gene, input_data) {
-  library(ggplot2)
-  library(tidyr)  
-  library(dplyr)
-  library(stringr)
+  `%>%` <- magrittr::`%>%`
   
   # debug <- TRUE  # 设置一个标志，如果需要保存则设为TRUE，否则为FALSE
   # if (debug) {
@@ -57,53 +54,53 @@ run_plotline <- function(selected_gene, input_data) {
   
   # 计算每个组在每个时间点的平均值
   gene_summary <- gene_long %>%
-    group_by(group, time) %>%
-    summarise(
+    dplyr::group_by(group, time) %>%
+    dplyr::summarise(
       mean_expression = mean(expression, na.rm = TRUE),
       .groups = "drop"
     )
   
   # 绘制折线图
-  plot_line <- ggplot() +
+  plot_line <- ggplot2::ggplot() +
     # 添加原始数据散点
-    geom_point(data = gene_long, 
-               aes(x = time, y = expression, color = group),
-               size = 2, alpha = 0.6, position = position_jitter(width = 0.2)) +
+    ggplot2::geom_point(data = gene_long,
+               ggplot2::aes(x = time, y = expression, color = group),
+               size = 2, alpha = 0.6, position = ggplot2::position_jitter(width = 0.2)) +
     # 添加折线
-    geom_line(data = gene_summary, 
-              aes(x = time, y = mean_expression, color = group, group = group),
+    ggplot2::geom_line(data = gene_summary,
+              ggplot2::aes(x = time, y = mean_expression, color = group, group = group),
               linewidth = 1) +
     # 添加平均值点
-    geom_point(data = gene_summary, 
-               aes(x = time, y = mean_expression, color = group),
+    ggplot2::geom_point(data = gene_summary,
+               ggplot2::aes(x = time, y = mean_expression, color = group),
                size = 3, shape = 18) +
-    labs(
+    ggplot2::labs(
       title = paste("Gene:", selected_gene),
       y = "Expression Value", 
       x = "Time (hours)",
       color = "Group"
     ) +
-    scale_colour_manual(values = c("black", "red"))+
-    theme_minimal() +
-    theme(
+    ggplot2::scale_colour_manual(values = c("black", "red")) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(
       legend.position = "right",
-      panel.grid.major = element_blank(),
-      panel.grid.minor = element_blank(),
-      axis.line = element_line(color = "black", linewidth = 0.5),
-      axis.ticks = element_line(color = "black", linewidth = 0.5),
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      axis.line = ggplot2::element_line(color = "black", linewidth = 0.5),
+      axis.ticks = ggplot2::element_line(color = "black", linewidth = 0.5),
       # 放大坐标轴刻度值
-      axis.text = element_text(size = 14, color = "black"),  # 坐标轴刻度文字
-      axis.text.x = element_text(size = 14, color = "black"), # X轴刻度文字
-      axis.text.y = element_text(size = 14, color = "black"), # Y轴刻度文字
+      axis.text = ggplot2::element_text(size = 14, face = "bold", color = "black"),
+      axis.text.x = ggplot2::element_text(size = 14, face = "bold", color = "black"),
+      axis.text.y = ggplot2::element_text(size = 14, face = "bold", color = "black"),
       # 放大坐标轴标签
-      axis.title = element_text(size = 16, color = "black"), # 坐标轴标题
-      axis.title.x = element_text(size = 16, color = "black"), # X轴标题
-      axis.title.y = element_text(size = 16, color = "black"), # Y轴标题
+      axis.title = ggplot2::element_text(size = 16, face = "bold"),
+      axis.title.x = ggplot2::element_text(size = 16, face = "bold"),
+      axis.title.y = ggplot2::element_text(size = 16, face = "bold"),
       # 放大标题
-      plot.title = element_text(size = 18, face = "bold", hjust=0),
+      plot.title = ggplot2::element_text(size = 18, face = "bold", hjust=0),
       # 放大图例文字
-      legend.text = element_text(size = 14),
-      legend.title = element_text(size = 16)
+      legend.text = ggplot2::element_text(size = 14),
+      legend.title = ggplot2::element_text(size = 14, face = "bold")
     )
   
 return(plot_line)
