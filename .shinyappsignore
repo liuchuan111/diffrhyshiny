@@ -21,3 +21,4 @@ rsconnect/
 
 # Project documentation not needed at runtime
 README.md
+tests/

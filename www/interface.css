@@ -1,0 +1,53 @@
+body {
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.main-header .logo { font-size: 22px; }
+.sidebar-menu > li > a { font-size: 17px; }
+.box-header .box-title { font-size: 21px; }
+h4 { font-size: 21px; }
+h5 { font-size: 18px; }
+h6 { font-size: 16px; }
+small, .small, code { font-size: 0.94em; }
+
+.dataTables_wrapper,
+.form-control,
+.btn,
+.dropdown-menu,
+.selectize-input,
+.selectize-control.single .selectize-input.input-active,
+.selectize-dropdown,
+.selectize-input > input,
+.shiny-notification,
+pre {
+  font-size: 16px;
+}
+
+.btn-sm, .btn-xs { font-size: 15px; }
+.form-control, .btn-file { height: 42px; }
+.btn-file { line-height: 24px; }
+.onoffswitch-inner:before, .onoffswitch-inner:after { font-size: 16px; }
+
+.analysis-file-card {
+  padding: 16px;
+  margin: 16px 0;
+  border-left: 4px solid #3c8dbc;
+  background: #f0f7fc;
+  border-radius: 6px;
+}
+.analysis-file-card h5 { margin-top: 0; }
+.analysis-file-card p:last-child { margin-bottom: 0; }
+
+.tutorial-image-link {
+  display: block;
+  margin: 20px 0;
+}
+.tutorial-image {
+  display: block;
+  width: 90%;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}

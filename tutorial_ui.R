@@ -1,10 +1,24 @@
+# Version screenshot URLs by content so replaced files bypass stale browser caches.
+tutorial_image_url <- function(filename) {
+  checksum <- tools::md5sum(file.path("www", filename))
+  paste0(filename, "?v=", checksum)
+}
+
+tutorial_image <- function(filename, description) {
+  url <- tutorial_image_url(filename)
+  tags$a(
+    href = url, target = "_blank", rel = "noopener", class = "tutorial-image-link",
+    title = "Open the original image in a new tab",
+    tags$img(src = url, alt = description, class = "tutorial-image", loading = "lazy")
+  )
+}
+
 tutorial_tab <- tabItem(
   tabName = "Tutorial",
   
   fluidRow(
     column(
-      width = 10,
-      offset = 1,
+      width = 12,
       
       box(
         title = tagList(icon("book-open"), "Tutorial"),
@@ -13,7 +27,7 @@ tutorial_tab <- tabItem(
         width = 12,
         
         div(
-          style = "padding:35px; font-size:16px; line-height:2;",
+          style = "padding: clamp(8px, 2vw, 25px); line-height: 1.65;",
           
           h2(
             "User Tutorial",
@@ -23,7 +37,7 @@ tutorial_tab <- tabItem(
           # Step 1
           div(
             style = "background:#f8f9fa; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #3498db;",
-            h3("Step 1: Data Upload", style = "color:#3498db; font-weight:600;"),
+            h3("Step 1. Data Upload", style = "color:#3498db; font-weight:600;"),
             p(
               "Upload a CSV-format data file. The first column should contain gene names, ",
               "and the remaining columns should contain expression data from different experimental conditions and time points. ",
@@ -33,96 +47,110 @@ tutorial_tab <- tabItem(
               tags$code("control_CT4_rep1"),
               ", representing the experimental group, time point, and biological replicate, respectively."
             ),
-            tags$img(
-              src = "1-1.png",
-              width = "85%",
-              style = "
-              display:block;
-              margin:20px auto;
-              border-radius:8px;
-              border:1px solid #ddd; "
-            ),
+            p("To reopen a saved analysis file, see Step 5. Click any tutorial image to open the original in a new tab."),
+            tutorial_image("1-1.png", "Data Upload page showing the CSV upload controls"),
             p(style = "text-align:center; color:#666;", "Data Upload Page")
           ),
           
           # Step 2
           div(
             style = "background:#ffffff; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #27ae60; box-shadow:0 2px 8px rgba(0,0,0,0.06);",
-            h3("Step 2: Method Selection", style = "color:#27ae60; font-weight:600;"),
+            h3("Step 2. Run Multiple Methods", style = "color:#27ae60; font-weight:600;"),
+            h4("2.1 Select and Run Methods"),
             p(
-              "Users can select the corresponding algorithm in the Method Selection interface. ",
-              "In addition to running each method individually, the platform provides a ",
-              tags$strong("Run Selected Methods"),
-              " function that allows users to run multiple algorithms sequentially with default parameters. ",
-              "After selecting the desired methods in the sidebar and clicking the 'Run Selected Methods' button, the platform executes the chosen algorithms one by one, displays real-time running status, and generates a downloadable result table for each completed method. ",
-              "If a single method fails during the batch run, the remaining methods will continue to execute."
+              "Open ",
+              tags$strong("Run Multiple Methods"),
+              " in the sidebar, select the methods you want to run, and click ",
+              tags$strong("Run Multiple Methods"),
+              ". The app runs the selected methods one at a time using the current settings. ",
+              "If one method fails, the remaining methods continue."
             ),
-            tags$img(
-              src = "1-2.png",
-              width = "85%",
-              style = "
-              display:block;
-              margin:20px auto;
-              border-radius:8px;
-              border:1px solid #ddd; "
-            ),
+            tutorial_image("1-2.png", "Batch run interface for choosing and running methods"),
             p(style = "text-align:center; color:#666;", "Batch run interface for multiple methods"),
+            h4("2.2 View Results and Download Individual CSVs"),
             p(
-              "Taking DiffCircaPipeline as an example, after clicking 'DiffCircaPipeline', the page displays the method description area, the Analysis Settings area, and the real-time sample metadata overview panel in the lower left corner. ",
-              "The method description introduces the three-stage analytical framework of the algorithm: TOJR Classification (categorizing biomarkers into four dynamic rhythm types: RhyI, RhyII, RhyBoth, or Arrhy), Fitness Test (evaluating rhythm fitness quality), and Parameter Test (quantifying specific variations in phase, amplitude, and MESOR). ",
-              "In the Analysis Settings area, users can fine-tune critical parameters based on their specific statistical stringency requirements, including selecting the baseline Statistical Method (e.g., Sidak_FS/BS, VDA, or AWFisher) and setting thresholds for the TOJR Threshold (alpha) and TOJR.FDR Threshold (alpha FDR). ",
-              "Users can also configure the target Parameters to Calculate and choose the preferred Classification Type from the drop-down menus. ",
-              "After parameter configuration, users can click the 'Run DiffCircaPipeline Analysis' button to start the analysis."
+              "In the ",
+              tags$strong("Run Status"),
+              " table, click ",
+              tags$strong("Download"),
+              " next to each completed method to save its full results as a separate CSV file. ",
+              "To visualize and compare batch results, open ",
+              tags$strong("Summary"),
+              " (Step 4). You can also open the corresponding page under ",
+              tags$strong("Run Individual Method"),
+              " to view a completed method's results without rerunning it. If a method fails, check Run Status for details."
             ),
-            tags$img(
-              src = "1-3.png",
-              width = "85%",
-              style = "
-              display:block;
-              margin:20px auto;
-              border-radius:8px;
-              border:1px solid #ddd; "
+            tutorial_image("1-3.png", "Run Status table with Download buttons for completed methods"),
+            p(style = "text-align:center; color:#666;", "Download links for completed methods"),
+            h4("2.3 Automatically Save a Combined Analysis File"),
+            p(
+              "Batch analyses can take a long time. If you leave the page open and step away, the Shiny session may time out or disconnect before you return, even if the analysis has already finished. ",
+              "Results that have not been downloaded can be lost. To reduce that risk, leave ",
+              tags$strong("Download automatically when the batch finishes"),
+              " checked under ",
+              tags$strong("Save Combined Analysis"),
+              ". The app will ask your browser to download the file as soon as the batch finishes with results, so you do not have to be there to click Download."
             ),
-            p(style = "text-align:center; color:#666;", "DiffCircaPipeline analysis interface")
+            p(
+              "The ", tags$code(".diffrhy.json"),
+              " file contains the original expression data and all available results from completed methods. Unlike the individual CSV exports, it can be uploaded to reopen the analysis. ",
+              "Automatic download requires the browser to still be connected when the batch finishes and to allow the download. ",
+              "Check your downloads before closing the page. If the file did not download and the session is still connected, click ",
+              tags$strong("Download Combined Analysis"), "."
+            ),
+            p(
+              "To reopen the saved file, go to ", tags$strong("Data Upload → Load Saved Analysis"),
+              " (Step 5). You do not need to upload the original CSV again or rerun the completed methods."
+            )
           ),
-          
-          # Step 3: Export Results
+
+          # Step 3
           div(
             style = "background:#f8f9fa; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #f39c12;",
-            h3("Step 3: Export Results from an Individual Method", style = "color:#f39c12; font-weight:600;"),
+            h3("Step 3. Run Individual Method", style = "color:#f39c12; font-weight:600;"),
+            h4("3.1 Configure and Run a Method"),
             p(
-              "The results are displayed in the Analysis Results module. ",
-              "The system presents all analysis results and provides filtering functions for each column, allowing users to screen target results according to selected thresholds. ",
-              "The result table also supports downloading. ",
-              "For algorithms that support differential rhythmicity classification, including DiffCircaPipeline, compareRhythms, and dryR, the platform provides classification results using tables, bar plots, and pie charts. ",
-              "These visualizations include category information, the number of genes in each category, and the corresponding percentage. ",
-              "Together, these formats provide both precise data and intuitive visualization for understanding the distribution of differential rhythmic patterns."
+              "Under ",
+              tags$strong("Run Individual Method"),
+              ", select a method such as ",
+              tags$strong("DiffCircaPipeline"),
+              ". Its page describes the three analysis stages (TOJR classification, fitness testing, and parameter testing). ",
+              "In ",
+              tags$strong("Analysis Settings"),
+              ", you can choose a statistical method (Sidak_FS/BS, VDA, or AWFisher), adjust the TOJR and TOJR.FDR thresholds, ",
+              "and select the parameters to calculate and the classification type. Click ",
+              tags$strong("Run DiffCircaPipeline Analysis"),
+              " to start."
             ),
-            tags$img(
-              src = "1-4.png",
-              width = "85%",
-              style = "
-              display:block;
-              margin:20px auto;
-              border-radius:8px;
-              border:1px solid #ddd; "
+            tutorial_image("1-4.png", "DiffCircaPipeline analysis settings"),
+            p(style = "text-align:center; color:#666;", "DiffCircaPipeline analysis interface"),
+            h4("3.2 View and Download Individual Results"),
+            p(
+              "On the method page, use the column filters in ",
+              tags$strong("Analysis Results"),
+              " to explore the results. Click ",
+              tags$strong("Download Results"),
+              " to save the full result table as a CSV file. For DiffCircaPipeline, compareRhythms, and dryR, ",
+              tags$strong("Classification Summary"),
+              " shows the count and percentage of genes in each rhythmicity category as a table, pie chart, and bar plot."
             ),
+            tutorial_image("1-5.png", "Individual method results with column filters and download controls"),
             p(style = "text-align:center; color:#666;", "Results output interface")
           ),
           
-          # Step 3
+          # Step 4
           div(
             style = "background:#ffffff; padding:25px; border-radius:10px; margin-bottom:30px; border-left:5px solid #8e44ad; box-shadow:0 2px 8px rgba(0,0,0,0.06);",
             
             h3(
-              "Step 3: Export Results from the Summary and Integrated Decision Page",
+              "Step 4. Visualize and Compare Results in Summary",
               style = "color:#8e44ad; font-weight:600;"
             ),
             
             p(
-              "After all selected algorithms complete the analysis, the platform enters the ",
+              "After running methods, open ",
               tags$strong("Summary"),
-              " page for integrated result visualization and interpretation."
+              " in the sidebar to view gene expression plots and compare the latest results from each completed method."
             ),
             
             p(
@@ -148,18 +176,12 @@ tutorial_tab <- tabItem(
               " and ",
               tags$strong("Curve Plot"),
               ". ",
-              "When a gene is selected from the Gene List, the corresponding expression figures are automatically generated and can be downloaded directly."
+              "Select a gene from the Gene List to generate its expression plots. Click ",
+              tags$strong("Download Plot"),
+              " on the plot tab to save it."
             ),
             
-            tags$img(
-              src = "1-5.png",
-              width = "85%",
-              style = "
-              display:block;
-              margin:20px auto;
-              border-radius:8px;
-              border:1px solid #ddd; "
-            ),
+            tutorial_image("1-6.png", "Summary gene list and gene expression plots"),
             
             p(
               style = "text-align:center; color:#666;",
@@ -204,28 +226,36 @@ tutorial_tab <- tabItem(
             ),
             
             p(
-              "To further improve reliability, the platform integrates significance information from multiple hypothesis-testing methods using ",
+              "When at least two methods provide results for a supported comparison, the app can combine their p-values using ",
               tags$strong("Kost's Method"),
               " in the ",
               tags$strong("Meta p-value Analysis"),
-              " module. ",
-              "This module calculates combined p-values for all genes in the dataset and allows users to download the full meta p-value result table for downstream analysis."
+              " module. Click ",
+              tags$strong("Calculate All Meta p-values"),
+              " to run the calculation across all genes, then click ",
+              tags$strong("Download Meta p-value Table"),
+              " to save the full result table."
             ),
             
-            tags$img(
-              src = "1-6.png",
-              width = "85%",
-              style = "
-              display:block;
-              margin:20px auto;
-              border-radius:8px;
-              border:1px solid #ddd; "
-            ),
+            tutorial_image("1-7.png", "Summary comparison tables and meta p-value analysis"),
             
             p(
               style = "text-align:center; color:#666;",
               "Summary results page"
             )
+          ),
+          div(
+            style = "background:#f8f9fa; padding:25px; border-radius:10px; border-left:5px solid #3498db;",
+            h3("Step 5. Restore a Saved Analysis", style = "color:#3498db; font-weight:600;"),
+            tags$ol(
+              tags$li("Open ", tags$strong("Data Upload"), " and locate the separate ",
+                      tags$strong("Load Saved Analysis"), " panel."),
+              tags$li("Choose the saved ", tags$code(".diffrhy.json"), " file and click ",
+                      tags$strong("Load Saved Analysis"), ". This replaces the current data and results."),
+              tags$li("Open ", tags$strong("Run Status"), " to download individual CSVs, the corresponding method page to view its results, or ",
+                      tags$strong("Summary"), " to select a gene and redraw its plots.")
+            ),
+            p("Keep the saved file private if it contains sensitive expression data.")
           )
         )
       )

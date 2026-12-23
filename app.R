@@ -9,9 +9,10 @@ library(plotly)
 
 source("On-Off_SwitchButton/Rsource/SwitchButton.R", local = TRUE)
 source("methods/batch_runner.R", local = TRUE)
+source("methods/analysis_file.R", local = TRUE)
 source("tutorial_ui.R", local = TRUE)
 
-options(shiny.maxRequestSize = 50*1024^2)  # 允许最大上传文件为50MB
+options(shiny.maxRequestSize = analysis_file_limit)
 
 #--------自定义主题-----------
 DRtheme <- create_theme(
@@ -71,16 +72,16 @@ ui <- tagList(
       width = 400,
       sidebarMenu(
         id = "sidebar",
-        style = "font-size: 15px;",
+        style = "font-size: 17px;",
         
         div(style = "margin-top: 15px;"),
         menuItem("Introduction", tabName = "Introduction", icon = icon("home")),
         menuItem("Tutorial", tabName = "Tutorial", icon = icon("book-open")),
         menuItem("Data Upload", tabName = "Data_Upload", icon = icon("upload")),
-        menuItem("Run Selected Methods", tabName = "Run_Selected", icon = icon("play-circle")),
+        menuItem("Run Multiple Methods", tabName = "Run_Selected", icon = icon("play-circle")),
         
         div(style = "padding: 12px 15px 5px 15px; margin: 3px 10px;",
-            h4("Method Selection", style = "font-weight: 900; margin-bottom: 0px;")),
+            h4("Run Individual Method", style = "font-weight: 900; margin-bottom: 0px;")),
         menuItem("dryR", tabName = "dryR", icon = icon("chart-bar")),
         menuItem("compareRhythms", tabName = "compareRhythms", icon = icon("sitemap")),
         menuItem("DiffCircaPipeline", tabName = "DiffcircaPipeline", icon = icon("project-diagram")),
@@ -105,11 +106,13 @@ ui <- tagList(
       
       tags$head(
         tags$link(rel = "stylesheet", type = "text/css", href = "button.css"),
+        tags$link(rel = "stylesheet", type = "text/css", href = "interface.css"),
+        tags$script(src = paste0("analysis-file.js?v=", tools::md5sum("www/analysis-file.js"))),
         tags$style(HTML("
         /* 全局样式优化 */
         body {
           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-          font-size: 14px;
+          font-size: 17px;
         }
         
         /* 盒子样式 */
@@ -132,7 +135,7 @@ ui <- tagList(
         
         /* 表格样式优化 */
         .dataTables_wrapper {
-          font-size: 13px;
+          font-size: 16px;
         }
         
         table.dataTable {
@@ -288,8 +291,7 @@ ui <- tagList(
                 # 平台介绍卡片
                 fluidRow(
                   column(
-                    width = 10,
-                    offset = 1,
+                    width = 12,
                     box(
                       title = tagList(icon("info-circle"), "Platform Introduction"),
                       status = "primary",
@@ -298,7 +300,7 @@ ui <- tagList(
                       collapsible = FALSE,
                       style = "border-top: 3px solid #3c8dbc; margin-bottom: 25px;",
                       div(
-                        style = "font-size: 15px; line-height: 1.7; padding: 20px 25px;",
+                        style = "font-size: 17px; line-height: 1.7; padding: 20px 25px;",
                         tags$p(HTML("<strong style='color: #3c8dbc;'>Welcome to the Differential Rhythmicity Analysis Platform!</strong>")),
                         p("This platform is an interactive web tool that integrates seven mainstream differential rhythmicity analysis methods, designed specifically for biological rhythm researchers."),
                         p("With this platform, you can:"),
@@ -338,7 +340,7 @@ ui <- tagList(
                       collapsed = FALSE,
                       style = "margin-bottom: 25px;",
                       div(
-                        style = "font-size: 15px; padding: 0 10px;",
+                        style = "font-size: 17px; padding: 0 10px;",
                         
                         # 方法对比表格
                         h5("Comparison of Seven Differential Rhythmicity Analysis Methods", style = "color: #2c3e50; margin-bottom: 15px; font-weight: 600;"),
@@ -351,7 +353,7 @@ ui <- tagList(
                           style = "background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; border-left: 4px solid #5cb85c;",
                           h6(icon("info-circle"), "Table Explanation:", style = "color: #5cb85c; margin-top: 0; font-weight: 600;"),
                           tags$ul(
-                            style = "padding-left: 20px; margin-bottom: 5px; font-size: 14px;",
+                            style = "padding-left: 20px; margin-bottom: 5px; font-size: 16px;",
                             tags$li(strong("Differential A/Phase/M:"), "Denotes differential analysis of amplitude, phase, and mesor (mean level), respectively."),
                             tags$li(strong("Differential Fit:"), "Assessment of differences in model goodness-of-fit."),
                             tags$li(strong("Overall Rhythmicity Difference:"), "Statistical test for overall differences in rhythmic patterns."),
@@ -378,7 +380,7 @@ ui <- tagList(
                       width = 12,
                       style = "height: 100%; border-top: 3px solid #3c8dbc;",
                       div(
-                        style = "font-size: 15px; line-height: 1.7; padding: 15px;",
+                        style = "font-size: 17px; line-height: 1.7; padding: 15px;",
                         p("All methods accept normalized data.", style = "font-weight: 600;"),
                         h5("Recommended data preprocessing:", style = "color: #3c8dbc; font-weight: 600; margin-top: 5px;"),
                         tags$ul(
@@ -401,7 +403,7 @@ ui <- tagList(
                       width = 12,
                       style = "height: 100%; border-top: 3px solid #f39c12;",
                       div(
-                        style = "font-size: 15px; line-height: 1.7; padding: 15px;",
+                        style = "font-size: 17px; line-height: 1.7; padding: 15px;",
                         h5("Select based on analysis needs:", style = "color: #f39c12; font-weight: 600; margin-top: 5px;"),
                         tags$ul(
                           style = "padding-left: 20px; margin-bottom: 20px; line-height: 1.6;",
@@ -470,13 +472,13 @@ ui <- tagList(
                       width = 12,
                       style = "height: 100%; border-top: 3px solid #17a2b8;",
                       div(
-                        style = "font-size: 15px; line-height: 1.7; padding: 15px;",
+                        style = "font-size: 17px; line-height: 1.7; padding: 15px;",
                         h5("Three steps to complete your analysis:", style = "color: #17a2b8; font-weight: 600; margin-top: 5px; margin-bottom: 15px;"),
                         tags$ol(
                           style = "padding-left: 22px; margin-bottom: 20px;",
                           tags$li(strong("Data Upload:"), "Upload CSV-formatted time-series files on the", tags$code("Data Upload"), "page."),
-                          tags$li(strong("Method Selection:"), "Choose suitable analysis methods from the sidebar and adjust the parameters as needed."),
-                          tags$li(strong("Results Viewing:"), "View results on each method's page and use the one-click download function for easy data export.")
+                          tags$li(strong("Run Methods."), "Use", tags$code("Run Multiple Methods"), "to run methods sequentially, or choose a method under", tags$code("Run Individual Method"), "to configure and run it on its own."),
+                          tags$li(strong("View and Download Results."), "Download batch results from Run Status. For an individual run, view and download results on the method page.")
                         ),
                         div(
                           style = "margin-top: 15px; padding-top: 10px; border-top: 1px dashed #ddd;",
@@ -494,14 +496,14 @@ ui <- tagList(
                   column(
                     width = 12,
                     div(
-                      style = "text-align: center; padding: 25px; background-color: #f8f9fa; border-radius: 6px; margin-top: 30px; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 14.5px;",
+                      style = "text-align: center; padding: 25px; background-color: #f8f9fa; border-radius: 6px; margin-top: 30px; border-top: 1px solid #e9ecef; color: #6c757d; font-size: 16px;",
                       p(style = "margin-bottom: 8px;",
                         "For any questions or suggestions, please contact:",
                         tags$strong("liuchuan@cqupt.edu.cn")
                       ),
                       hr(style = "width: 100px; margin: 15px auto; border-color: #dee2e6;"),
                       p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0", 
-                        style = "margin-top: 10px; font-size: 13.5px; color: #adb5bd;")
+                        style = "margin-top: 10px; font-size: 16px; color: #adb5bd;")
                     )
                   )
                 )
@@ -522,7 +524,7 @@ ui <- tagList(
                       collapsible = TRUE,
                       style = "background-color: #f9fbfd; border-radius: 10px; border: 1px solid #dce3eb;",
                       div(
-                        style = "font-size: 15px; line-height: 1.8; padding: 20px;",
+                        style = "font-size: 17px; line-height: 1.8; padding: 20px;",
                         h5("File Format:", style = "color: #3498db; margin-top: 0;"),
                         tags$ul(
                           style = "list-style-type: none; padding-left: 0;",
@@ -565,7 +567,7 @@ ui <- tagList(
                             numericInput("Period",  #设置周期
                                          tagList(icon("clock"), "Period"),
                                          value = 24, 
-                                         min = 0, 
+                                         min = 1,
                                          max = 30,
                                          step = 1,
                                          width = "100%")
@@ -582,11 +584,11 @@ ui <- tagList(
                                 div(
                                   style = "flex: 1;",
                                   p("Clear all calculation results and start fresh with new data analysis.", 
-                                    style = "margin: 0; color: #6c757d; font-size: 14px;")
+                                    style = "margin: 0; color: #6c757d; font-size: 16px;")
                                 ),
                                 actionButton("clearResults", 
                                             tagList(icon("trash"), "Clear All Results"),
-                                            style = "background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 14px;")
+                                            style = "background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; padding: 8px 16px; border-radius: 6px; font-size: 16px;")
                               )
                             )
                           )
@@ -594,6 +596,14 @@ ui <- tagList(
                       )
                     ),
                     
+                    box(
+                      title = tagList(icon("folder-open"), "Load Saved Analysis"),
+                      status = "primary", solidHeader = TRUE, width = 12,
+                      p("To reopen a previous analysis, choose the combined .diffrhy.json file downloaded from Run Multiple Methods. No separate CSV or rerun is needed. Loading the file replaces the current data and results."),
+                      fileInput("analysis_file", "Choose saved analysis file (up to 50 MB)", accept = ".json", width = "100%"),
+                      actionButton("load_analysis_file", "Load Saved Analysis", class = "btn-primary"),
+                      div(role = "status", textOutput("analysisFileStatus"))
+                    ),
                     # 数据预览
                     box(
                       title = tagList(icon("table"), "Data Preview"),
@@ -610,20 +620,20 @@ ui <- tagList(
                   )
                 )
         ),
-        #---------"Run Selected Methods"的展示栏---------
+        #---------"Run Multiple Methods"的展示栏---------
         tabItem(tabName = "Run_Selected",
                 fluidRow(
                   column(
                     width = 12,
                     box(
-                      title = tagList(icon("play-circle"), "Run Selected Methods"),
+                      title = tagList(icon("play-circle"), "Run Multiple Methods"),
                       status = "primary",
                       solidHeader = TRUE,
                       width = 12,
                       div(
                         style = "padding: 20px;",
-                        p("Select one or more methods below and run them all at once using default parameters. Methods run sequentially; results appear on each method's own page and in the Summary page.",
-                          style = "color: #6c757d; font-size: 14px; margin-bottom: 20px;"),
+                        p("Select one or more methods to run sequentially using the current settings. Download each completed method's results from Run Status and open Summary to visualize and compare results.",
+                          style = "color: #6c757d; font-size: 17px; margin-bottom: 20px;"),
                         checkboxGroupInput(
                           "batch_methods",
                           label = tagList(icon("tasks"), "Methods to run"),
@@ -649,6 +659,15 @@ ui <- tagList(
                         hr(),
                         h5(tagList(icon("info-circle"), "Run Status"), style = "color: #3498db;"),
                         uiOutput("batchRunCurrentStatus"),
+                        div(
+                          class = "analysis-file-card",
+                          h5(tagList(icon("download"), "Save Combined Analysis")),
+                          p("Save the current dataset and all completed method results in one file. Reopen it later in Data Upload → Load Saved Analysis. The file includes your original expression data; keep it private."),
+                          checkboxInput("auto_download_analysis", "Download automatically when the batch finishes", value = TRUE, width = "100%"),
+                          conditionalPanel("output.analysisFileAvailable",
+                            downloadButton("download_analysis_file", "Download Combined Analysis")),
+                          p("If your browser blocks automatic downloads, use the download button before leaving this page.", class = "text-muted")
+                        ),
                         withSpinner(DTOutput("batchRunStatusTable"), type = 4, color = "#3498db"),
                         uiOutput("batchResultsDiagnostic")
                       )
@@ -725,7 +744,7 @@ ui <- tagList(
                     div(
                       style = "text-align: center; margin: 20px 0;",
                       conditionalPanel(
-                        condition = "!input.run_dodr > 0",
+                        condition = "!output.hasIndividual_DODR",
                         div(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -736,7 +755,7 @@ ui <- tagList(
                     ),
                     
                     conditionalPanel(
-                      condition = "input.run_dodr > 0",
+                      condition = "output.hasIndividual_DODR",
                       box(
                         title = tagList(icon("table"), "Analysis Results"),
                         status = "success",
@@ -819,7 +838,7 @@ ui <- tagList(
                     div(
                       style = "text-align: center; margin: 20px 0;",
                       conditionalPanel(
-                        condition = "!input.run_limorhyde > 0",
+                        condition = "!output.hasIndividual_LimoRhyde",
                         div(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -830,7 +849,7 @@ ui <- tagList(
                     ),
                     #结果展示
                     conditionalPanel(
-                      condition = "input.run_limorhyde > 0",
+                      condition = "output.hasIndividual_LimoRhyde",
                       box(
                         title = tagList(icon("table"), "Analysis Results"),
                         status = "success",
@@ -872,7 +891,7 @@ ui <- tagList(
                   div(
                     style = "text-align: center; margin: 20px 0;",
                     conditionalPanel(
-                      condition = "!input.run_circacompare > 0",
+                      condition = "!output.hasIndividual_circacompare",
                       div(
                         style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                         icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -884,7 +903,7 @@ ui <- tagList(
                   
                   # 结果展示
                   conditionalPanel(
-                    condition = "input.run_circacompare > 0",
+                    condition = "output.hasIndividual_circacompare",
                     box(
                       title = tagList(icon("table"), "Analysis Results"),
                       status = "success",
@@ -954,9 +973,9 @@ ui <- tagList(
                         div(
                           style = "background-color: #f8f9fa; padding: 15px; border-radius: 6px;",
                           h5(icon("lightbulb"), "Method Guidance:", style = "color: #3498db; margin-top: 0;"),
-                          p(strong("LR:"), "Likelihood Ratio test", style = "font-size: 13px;"),
-                          p(strong("Wald:"), "Wald test", style = "font-size: 13px;"),
-                          p("Choose 'All Parameters' for comprehensive analysis", style = "font-size: 13px;")
+                          p(strong("LR:"), "Likelihood Ratio test", style = "font-size: 16px;"),
+                          p(strong("Wald:"), "Wald test", style = "font-size: 16px;"),
+                          p("Choose 'All Parameters' for comprehensive analysis", style = "font-size: 16px;")
                         ),
                         
                         # 运行按钮
@@ -977,7 +996,7 @@ ui <- tagList(
                     div(
                       style = "text-align: center; margin: 20px 0;",
                       conditionalPanel(
-                        condition = "!input.run_diffcircadian > 0",
+                        condition = "!output.hasIndividual_diffcircadian",
                         div(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -989,7 +1008,7 @@ ui <- tagList(
                     
                     # 右侧结果展示
                     conditionalPanel(
-                      condition = "input.run_diffcircadian > 0",
+                      condition = "output.hasIndividual_diffcircadian",
                       box(
                         title = tagList(icon("table"), "Analysis Results"),
                         status = "success",
@@ -1138,7 +1157,7 @@ ui <- tagList(
                     div(
                       style = "text-align: center; margin: 20px 0;",
                       conditionalPanel(
-                        condition = "!input.run_DiffcircaPipeline > 0",
+                        condition = "!output.hasIndividual_DiffcircaPipeline",
                         div(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -1149,7 +1168,7 @@ ui <- tagList(
                     ),
                     
                     conditionalPanel(
-                      condition = "input.run_DiffcircaPipeline > 0",
+                      condition = "output.hasIndividual_DiffcircaPipeline",
                       # 主要结果表格
                       box(
                         title = tagList(icon("table"), "Analysis Results"),
@@ -1363,7 +1382,7 @@ ui <- tagList(
                     div(
                       style = "text-align: center; margin: 20px 0;",
                       conditionalPanel(
-                        condition = "!input.run_compareRhythms > 0",
+                        condition = "!output.hasIndividual_compareRhythms",
                         div(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -1374,7 +1393,7 @@ ui <- tagList(
                     ),
                     
                     conditionalPanel(
-                      condition = "input.run_compareRhythms > 0",
+                      condition = "output.hasIndividual_compareRhythms",
                       # 主要结果表格
                       box(
                         title = tagList(icon("table"), "Analysis Results"),
@@ -1483,7 +1502,7 @@ ui <- tagList(
                     div(
                       style = "text-align: center; margin: 20px 0;",
                       conditionalPanel(
-                        condition = "!input.run_dryR > 0",
+                        condition = "!output.hasIndividual_dryR",
                         div(
                           style = "padding: 50px; background-color: #f8f9fa; border-radius: 8px; border: 2px dashed #dee2e6;",
                           icon("play-circle", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
@@ -1494,7 +1513,7 @@ ui <- tagList(
                     ),
                     
                     conditionalPanel(
-                      condition = "input.run_dryR > 0",
+                      condition = "output.hasIndividual_dryR",
                       box(
                         title = tagList(icon("chart-bar"), "Analysis Results"),
                         status = "success",
@@ -1596,7 +1615,7 @@ ui <- tagList(
                               style = "position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: #6c757d; width: 100%;",
                               icon("upload", "fa-3x", style = "color: #adb5bd; margin-bottom: 15px;"),
                               h4("No Data Available", style = "color: #6c757d; margin-bottom: 10px;"),
-                              p("Please upload data in the 'Data Upload' page", style = "color: #6c757d; font-size: 14px;")
+                              p("Please upload data in the 'Data Upload' page", style = "color: #6c757d; font-size: 16px;")
                             )
                           ),
                           # 当有数据时显示表格
@@ -1781,7 +1800,7 @@ ui <- tagList(
                               style = "text-align: center; margin-bottom: 15px;",
                               actionButton("calculateAllMetaP", 
                                           "Calculate All Meta p-values",
-                                          style = "background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px;")
+                                          style = "background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 16px;")
                             )
                           ),
                           
@@ -1819,51 +1838,124 @@ server <- function(input, output, session) {
   rv <- reactiveValues(
     data = NULL,
     results = list(),      # 存储所有方法的结果数据框
+    individual_results = list(),
     run_status = list(),   # 存储运行状态
     selected_gene = NULL,  # 存储当前选中的基因
     meta_p_all_results = NULL,  # 批量计算的所有基因 meta-P 结果
     meta_p_mesor_all_results = NULL,  # 批量计算的所有基因 mesor meta-P 结果
-    current_batch_method = NULL,  # 当前批量运行中正在执行的方法
     batch_running = FALSE,   # 批量运行是否进行中
-    batch_stop_requested = FALSE  # 是否请求中断批量运行
+    batch_stop_requested = FALSE,  # 是否请求中断批量运行
+    batch_outcomes = list(),       # 最近批次的选择、状态和错误
+    analysis_period = NULL
   )  
-  
+
   # 清空所有计算结果的函数
   clear_all_results <- function() {
     # 清空所有结果
     rv$results <- list()
+    rv$individual_results <- list()
     rv$run_status <- list()
+    rv$batch_outcomes <- list()
     rv$selected_gene <- NULL
     rv$meta_p_all_results <- NULL
     rv$meta_p_mesor_all_results <- NULL
-    rv$current_batch_method <- NULL
-    rv$batch_running <- FALSE
-    rv$batch_stop_requested <- FALSE
-    
-    showNotification("All calculation results have been cleared.", type = "message", duration = 3)
+    rv$analysis_period <- NULL
   }
-  
+
+  require_idle_batch <- function() {
+    if (!isTRUE(rv$batch_running)) return(TRUE)
+    showNotification("Wait for the current batch to finish or stop it first.", type = "warning")
+    FALSE
+  }
+
+  record_analysis_result <- function(period) {
+    rv$analysis_period <- period
+    rv$meta_p_all_results <- NULL
+    rv$meta_p_mesor_all_results <- NULL
+  }
+
+  require_analysis_period <- function() {
+    period <- input$Period
+    if (is.numeric(period) && length(period) == 1L && is.finite(period) && period > 0) return(TRUE)
+    showNotification("Set a positive period in Data Upload before running an analysis.", type = "warning")
+    FALSE
+  }
+
   # 清空按钮事件
   observeEvent(input$clearResults, {
+    req(require_idle_batch())
     clear_all_results()
+    analysis_file_status(NULL)
+    showNotification("All calculation results have been cleared.", type = "message", duration = 3)
   })
   
   # 数据上传模块（自动清空之前的结果）
-  observe({
-    req(input$upload)
+  observeEvent(input$upload, {
+    req(require_idle_batch())
     tryCatch({
-      # 如果之前有数据，先清空结果
-      if (!is.null(rv$data)) {
-        clear_all_results()
-        showNotification("Previous results cleared. Loading new data...", type = "message", duration = 2)
-      }
-      
       df <- read.csv(input$upload$datapath)
+      clear_all_results()
       rv$data <- df
+      analysis_file_status(NULL)
       showNotification("New data loaded successfully!", type = "message", duration = 3)
     }, error = function(e) {
       showNotification(paste("Error reading file:", e$message), type = "error")
     })
+  })
+
+  analysis_file_status <- reactiveVal(NULL)
+  output$analysisFileStatus <- renderText(analysis_file_status())
+  output$analysisFileAvailable <- reactive(!is.null(rv$data) && length(rv$results) > 0L)
+  outputOptions(output, "analysisFileAvailable", suspendWhenHidden = FALSE)
+  output$download_analysis_file <- downloadHandler(
+    filename = function() {
+      partial <- any(vapply(rv$batch_outcomes, function(entry) entry$status != "completed", logical(1)))
+      paste0("DiffRhyShiny-", format(Sys.time(), "%Y%m%d-%H%M%S"),
+             if (partial) "-partial" else "", ".diffrhy.json")
+    },
+    contentType = "application/json",
+    content = function(file) {
+      req(rv$data, length(rv$results) > 0L)
+      write_analysis_file(file, rv$data, rv$results, rv$analysis_period,
+                          rv$meta_p_all_results, rv$meta_p_mesor_all_results, rv$batch_outcomes)
+    }
+  )
+  outputOptions(output, "download_analysis_file", suspendWhenHidden = FALSE)
+
+  observeEvent(input$load_analysis_file, {
+    req(require_idle_batch())
+    if (is.null(input$analysis_file)) {
+      analysis_file_status("Choose a combined .diffrhy.json file first.")
+      return()
+    }
+    restored <- tryCatch(read_analysis_file(input$analysis_file$datapath), error = function(e) {
+      analysis_file_status("Could not load this file. Choose a valid DiffRhyShiny combined analysis file (up to 50 MB). Current results were not changed.")
+      NULL
+    })
+    if (is.null(restored)) return()
+
+    clear_all_results()
+    rv$data <- restored$data
+    rv$results <- restored$results
+    rv$individual_results <- restored$results
+    rv$run_status <- setNames(rep(list(TRUE), length(restored$results)), names(restored$results))
+    rv$batch_outcomes <- restored$batch_outcomes
+    rv$analysis_period <- restored$period
+    rv$meta_p_all_results <- restored$meta
+    rv$meta_p_mesor_all_results <- restored$meta_mesor
+    updateNumericInput(session, "Period", value = restored$period)
+    detail <- batch_outcome_summary(rv$batch_outcomes)
+    analysis_file_status(paste0(sprintf("Loaded %d completed method(s): %s. ", length(restored$results),
+                                        paste(batch_method_labels[names(restored$results)], collapse = ", ")),
+                                if (nzchar(detail)) paste0(detail, " "),
+                                "Open Summary to view results or Run Multiple Methods to see the batch status."))
+  })
+
+  for (method in names(method_loader_specs)) local({
+    key <- method
+    id <- paste0("hasIndividual_", key)
+    output[[id]] <- reactive(!is.null(rv$individual_results[[key]]))
+    outputOptions(output, id, suspendWhenHidden = FALSE)
   })
   
   # 获取上传的数据
@@ -1873,15 +1965,9 @@ server <- function(input, output, session) {
   })
   
   # ============ 批量运行所选方法 ============
-  # 当前正在运行/最近运行的方法（用于实时状态显示）
-  rv$current_batch_method <- NULL
-  rv$batch_running <- FALSE
-  
   # 全选 / 清空 勾选
   observeEvent(input$select_all_methods, {
-    updateCheckboxGroupInput(session, "batch_methods",
-      selected = c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian",
-                   "LimoRhyde", "DODR", "circacompare"))
+    updateCheckboxGroupInput(session, "batch_methods", selected = names(batch_method_labels))
   })
   observeEvent(input$clear_all_methods, {
     updateCheckboxGroupInput(session, "batch_methods", selected = character(0))
@@ -1893,7 +1979,7 @@ server <- function(input, output, session) {
       actionButton("stop_batch_methods", tagList(icon("stop"), "Stop Batch Run"),
                    style = "background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px;")
     } else {
-      actionButton("run_batch_methods", tagList(icon("play"), "Run Selected Methods"),
+      actionButton("run_batch_methods", tagList(icon("play"), "Run Multiple Methods"),
                    style = "background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%); color: white; border: none; padding: 8px 20px; border-radius: 6px;")
     }
   })
@@ -1907,61 +1993,94 @@ server <- function(input, output, session) {
   })
   
   # 批量运行按钮
-  observeEvent(input$run_batch_methods, {
-    req(uploaded_data())
-    selected <- input$batch_methods
-    if (is.null(selected) || length(selected) == 0) {
+  observeEvent(input$run_batch_request, {
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
+    labels <- batch_method_labels
+    request <- input$run_batch_request
+    req(is.list(request))
+    selected <- names(labels)[names(labels) %in% unlist(request$methods, use.names = FALSE)]
+    if (!length(selected)) {
       showNotification("Please select at least one method.", type = "warning", duration = 3)
       return()
     }
     data <- as.data.frame(uploaded_data())
-    labels <- c(dryR = "dryR", compareRhythms = "compareRhythms", DiffcircaPipeline = "DiffCircaPipeline",
-                diffcircadian = "diffCircadian", LimoRhyde = "LimoRhyde", DODR = "DODR", circacompare = "CircaCompare")
-    run_order <- c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian", "LimoRhyde", "DODR", "circacompare")
-    selected <- run_order[run_order %in% selected]
+    settings <- reactiveValuesToList(input)
+    auto_download <- isTRUE(input$auto_download_analysis)
     n <- length(selected)
     rv$batch_stop_requested <- FALSE
+    rv$batch_outcomes <- setNames(lapply(selected, function(method) list(status = "queued")), selected)
     rv$batch_running <- TRUE
-    on.exit({
+    method_index <- 0L
+
+    finish_batch <- function(stopped) {
+      if (stopped) {
+        for (m in selected[seq_along(selected) > method_index]) {
+          rv$batch_outcomes[[m]] <- list(status = "skipped")
+        }
+      }
       rv$batch_running <- FALSE
       rv$batch_stop_requested <- FALSE
-      rv$current_batch_method <- NULL
-    })
-    completed_count <- 0
-    withProgress(message = "Running selected methods...", value = 0, {
-      for (i in seq_along(selected)) {
-        if (isTRUE(rv$batch_stop_requested)) {
-          showNotification(paste("Batch run stopped.", completed_count, "of", n, "methods completed."), type = "warning", duration = 5)
-          break
-        }
-        m <- selected[i]
-        rv$current_batch_method <- m
-        incProgress(0, detail = paste0("(", i, "/", n, ") ", labels[[m]]))
-        tryCatch({
-          run_single_method(m, data, rv, input)
-          completed_count <- completed_count + 1
-          showNotification(paste(labels[[m]], "completed."), type = "message", duration = 2)
-        }, error = function(e) {
-          showNotification(paste(labels[[m]], "failed:", e$message), type = "error", duration = 5)
-        })
-        incProgress(1 / n)
+      outcomes <- rv$batch_outcomes
+      completed_count <- sum(vapply(outcomes, function(entry) entry$status == "completed", logical(1)))
+      showNotification(batch_outcome_summary(outcomes),
+                       type = if (completed_count < n) "warning" else "message",
+                       duration = 8,
+                       session = session)
+      if (completed_count > 0L && auto_download) {
+        session$onFlushed(function() {
+          if (!session$isClosed()) session$sendCustomMessage("download-analysis-file", TRUE)
+        }, once = TRUE)
       }
-    })
-    if (!isTRUE(rv$batch_stop_requested)) {
-      showNotification("Batch run finished.", type = "message", duration = 3)
     }
+
+    schedule_next <- function() {
+      # Flush the previous result before yielding to the event loop. isolate()
+      # permits reactive reads; the session domain routes notifications and I/O.
+      session$onFlushed(function() {
+        later::later(function() {
+          if (!session$isClosed()) withReactiveDomain(session, isolate(next_method()))
+        }, delay = 0.1)
+      }, once = TRUE)
+    }
+
+    next_method <- function() {
+      if (isTRUE(rv$batch_stop_requested)) {
+        return(finish_batch(method_index < n))
+      }
+      if (method_index >= n) return(finish_batch(FALSE))
+      method_index <<- method_index + 1L
+      m <- selected[[method_index]]
+      rv$batch_outcomes[[m]] <- list(status = "running")
+      error <- tryCatch({
+        run_single_method(m, data, rv, settings, individual = TRUE)
+        NULL
+      }, error = identity)
+      if (is.null(error)) {
+        record_analysis_result(settings$Period)
+        rv$batch_outcomes[[m]] <- list(status = "completed")
+        showNotification(paste(labels[[m]], "completed."), type = "message", duration = 2, session = session)
+      } else {
+        reason <- substr(conditionMessage(error), 1L, 2000L)
+        rv$batch_outcomes[[m]] <- list(status = "failed", detail = reason)
+        showNotification(paste(labels[[m]], "failed:", reason), type = "error", duration = 5,
+                         session = session)
+      }
+      if (method_index < n) {
+        schedule_next()
+      } else {
+        finish_batch(FALSE)
+      }
+    }
+    schedule_next()
   })
   
   # 当前批量运行状态文本
   output$batchRunCurrentStatus <- renderUI({
-    if (isTRUE(rv$batch_running) && !is.null(rv$current_batch_method)) {
-      labels <- c(dryR = "dryR", compareRhythms = "compareRhythms", DiffcircaPipeline = "DiffCircaPipeline",
-                  diffcircadian = "diffCircadian", LimoRhyde = "LimoRhyde", DODR = "DODR", circacompare = "CircaCompare")
-      div(
-        style = "margin-bottom: 10px; padding: 8px 12px; background: #e8f4fd; border-left: 4px solid #3498db; border-radius: 4px;",
-        icon("spinner", class = "fa-spin"),
-        span(paste("Currently running:", labels[[rv$current_batch_method]]), style = "margin-left: 8px; font-weight: 600; color: #2c3e50;")
-      )
+    detail <- batch_outcome_summary(rv$batch_outcomes)
+    if (isTRUE(rv$batch_running)) {
+      p(icon("spinner", class = "fa-spin"), "Batch in progress.", detail)
+    } else if (nzchar(detail)) {
+      p(detail)
     } else {
       div(style = "margin-bottom: 10px; color: #6c757d;", icon("check-circle"), span("No batch run in progress.", style = "margin-left: 8px;"))
     }
@@ -1969,21 +2088,12 @@ server <- function(input, output, session) {
   
   # 批量运行状态表
   output$batchRunStatusTable <- renderDT({
-    methods <- c("dryR", "compareRhythms", "DiffcircaPipeline", "diffcircadian",
-                 "LimoRhyde", "DODR", "circacompare")
-    labels <- c("dryR", "compareRhythms", "DiffCircaPipeline", "diffCircadian",
-                "LimoRhyde", "DODR", "CircaCompare")
+    methods <- names(batch_method_labels)
     status_df <- data.frame(
-      Method = labels,
-      Status = sapply(methods, function(m) {
-        if (isTRUE(rv$batch_running) && identical(m, rv$current_batch_method)) {
-          "\ud83d\udd04 Running"
-        } else if (isTRUE(rv$run_status[[m]])) {
-          "\u2713 Completed"
-        } else {
-          "\u2717 Not run"
-        }
-      }),
+      Method = unname(batch_method_labels),
+      Status = vapply(methods, function(m) batch_method_status(m, rv$batch_outcomes,
+                                                               isTRUE(rv$run_status[[m]])), character(1)),
+      Details = vapply(methods, function(m) rv$batch_outcomes[[m]]$detail %||% "", character(1)),
       `Download Complete Results` = sapply(methods, function(m) {
         if (isTRUE(rv$run_status[[m]])) {
           as.character(downloadButton(paste0("download_batch_", m), "Download", class = "btn-xs"))
@@ -1991,11 +2101,11 @@ server <- function(input, output, session) {
           ""
         }
       }),
-      stringsAsFactors = FALSE
+      stringsAsFactors = FALSE, check.names = FALSE
     )
-    datatable(status_df, rownames = FALSE, escape = FALSE,
+    datatable(status_df, rownames = FALSE, escape = -4,
               options = list(dom = 't', pageLength = 10,
-                             columnDefs = list(list(className = 'dt-center', targets = 2))),
+                             columnDefs = list(list(className = 'dt-center', targets = 3))),
               callback = JS("table.on('draw.dt', function() { Shiny.bindAll(table.table().node()); });"))
   })
   
@@ -2062,7 +2172,7 @@ server <- function(input, output, session) {
       tags$li(paste0(labels[i], ": ", dim_str))
     })
     div(
-      style = "margin-top: 15px; padding: 12px; background: #e8f6e8; border-left: 4px solid #27ae60; border-radius: 4px; font-size: 13px;",
+      style = "margin-top: 15px; padding: 12px; background: #e8f6e8; border-left: 4px solid #27ae60; border-radius: 4px; font-size: 16px;",
       strong(icon("database"), "Stored results (debug)"), tags$ul(items)
     )
   })
@@ -2217,7 +2327,7 @@ server <- function(input, output, session) {
   
   # 检测是否有数据上传
   output$dataUploaded <- reactive({
-    !is.null(uploaded_data())
+    !is.null(rv$data)
   })
   outputOptions(output, "dataUploaded", suspendWhenHidden = FALSE)
   
@@ -2282,26 +2392,18 @@ server <- function(input, output, session) {
   
   # --------显示方法运行状态表格------
   output$methodStatusTable <- renderDT({
+    methods <- names(batch_method_labels)
     status_df <- data.frame(
-      Method = c("dryR", "compareRhythms", "DiffCircaPipeline", "diffCircadian", "LimoRhyde", "DODR", "CircaCompare"),
-      Status = c(
-        ifelse(isTRUE(rv$run_status$dryR), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$compareRhythms), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$DiffcircaPipeline), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$diffcircadian), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$LimoRhyde), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$DODR), "✓ Completed", "✗ Not run"),
-        ifelse(isTRUE(rv$run_status$circacompare), "✓ Completed", "✗ Not run")
-      ),
-      Results = c(
-        ifelse(isTRUE(rv$run_status$dryR), paste(nrow(rv$results$dryR$results), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$compareRhythms), paste(nrow(rv$results$compareRhythms$results), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$DiffcircaPipeline), paste(nrow(rv$results$DiffcircaPipeline$full_merged), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$diffcircadian), paste(nrow(rv$results$diffcircadian), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$LimoRhyde), paste(nrow(rv$results$LimoRhyde), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$DODR), paste(nrow(rv$results$DODR), "genes"), "-"),
-        ifelse(isTRUE(rv$run_status$circacompare), paste(nrow(rv$results$circacompare), "genes"), "-")
-      ),
+      Method = unname(batch_method_labels),
+      Status = vapply(methods, function(m) batch_method_status(m, rv$batch_outcomes,
+                                                               isTRUE(rv$run_status[[m]])), character(1)),
+      Results = vapply(methods, function(m) {
+        if (!isTRUE(rv$run_status[[m]])) return("-")
+        table <- rv$results[[m]]
+        key <- unname(analysis_table_keys[m])
+        if (!is.na(key)) table <- table[[key]]
+        paste(nrow(table), "genes")
+      }, character(1)),
       stringsAsFactors = FALSE
     )
     
@@ -2428,7 +2530,7 @@ server <- function(input, output, session) {
     # 调用曲线图函数
     tryCatch({
       run_curve <- load_plot_bundle("curve")
-      run_curve(selected_gene = rv$selected_gene, input_data = uploaded_data())
+      run_curve(selected_gene = rv$selected_gene, input_data = uploaded_data(), period = rv$analysis_period %||% 24)
     }, error = function(e) {
       ggplot2::ggplot() +
         ggplot2::annotate("text", x = 0.5, y = 0.5, label = paste("Error:", e$message), size = 6) +
@@ -2458,7 +2560,7 @@ server <- function(input, output, session) {
       #保存图片
       tryCatch({
         run_curve <- load_plot_bundle("curve")
-        p <- run_curve(selected_gene = rv$selected_gene, input_data = uploaded_data())
+        p <- run_curve(selected_gene = rv$selected_gene, input_data = uploaded_data(), period = rv$analysis_period %||% 24)
         file_ext <- tools::file_ext(file)
         if (tolower(file_ext) %in% c("png", "jpg", "jpeg", "tiff", "bmp")) {
           ggplot2::ggsave(file, plot = p,
@@ -2581,7 +2683,7 @@ server <- function(input, output, session) {
   
   # 批量计算所有基因的Meta p-value按钮事件
   observeEvent(input$calculateAllMetaP, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data())
     
     supported_methods <- c("DODR", "LimoRhyde", "circacompare",
                            "diffcircadian", "DiffcircaPipeline")
@@ -2636,6 +2738,7 @@ server <- function(input, output, session) {
   
   # 重新计算所有基因Meta p-value按钮事件
   observeEvent(input$recalculateAllMetaP, {
+    req(require_idle_batch())
     rv$meta_p_all_results <- NULL
     rv$meta_p_mesor_all_results <- NULL
   })
@@ -3180,16 +3283,15 @@ server <- function(input, output, session) {
   
   ###############-----调用DODR-----
   observeEvent(input$run_dodr, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running DODR...", value = 0.5, {
-      tryCatch(run_single_method("DODR", data, rv, input),
+      tryCatch(run_single_method("DODR", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("DODR failed:", e$message), type = "error", duration = 5))
     })
   })
   dodr_res <- reactive({
-    req(rv$results$DODR)
-    rv$results$DODR
+    req(rv$individual_results$DODR)
   })
   
   output$dodr_result <- renderDT({
@@ -3217,16 +3319,15 @@ server <- function(input, output, session) {
   
   ################----调用Limorhyde----
   observeEvent(input$run_limorhyde, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running LimoRhyde...", value = 0.5, {
-      tryCatch(run_single_method("LimoRhyde", data, rv, input),
+      tryCatch(run_single_method("LimoRhyde", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("LimoRhyde failed:", e$message), type = "error", duration = 5))
     })
   })
   limorhyde_res <- reactive({
-    req(rv$results$LimoRhyde)
-    rv$results$LimoRhyde
+    req(rv$individual_results$LimoRhyde)
   })
   
   output$limorhyde_result <- renderDT({
@@ -3253,16 +3354,15 @@ server <- function(input, output, session) {
   )
   ################----调用circacompare-----
   observeEvent(input$run_circacompare, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running CircaCompare...", value = 0.5, {
-      tryCatch(run_single_method("circacompare", data, rv, input),
+      tryCatch(run_single_method("circacompare", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("CircaCompare failed:", e$message), type = "error", duration = 5))
     })
   })
   circacompare_res <- reactive({
-    req(rv$results$circacompare)
-    rv$results$circacompare
+    req(rv$individual_results$circacompare)
   })
   
   output$circacompare_result <- renderDT({
@@ -3288,16 +3388,15 @@ server <- function(input, output, session) {
   
   ################----调用diffcircadian-----
   observeEvent(input$run_diffcircadian, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running diffCircadian...", value = 0.5, {
-      tryCatch(run_single_method("diffcircadian", data, rv, input),
+      tryCatch(run_single_method("diffcircadian", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("diffCircadian failed:", e$message), type = "error", duration = 5))
     })
   })
   diffcircadian_res <- reactive({
-    req(rv$results$diffcircadian)
-    rv$results$diffcircadian
+    req(rv$individual_results$diffcircadian)
   })
   
   output$diffcircadian_result <- renderDT({
@@ -3323,16 +3422,15 @@ server <- function(input, output, session) {
   
   ################----调用DiffcircaPipeline-----
   observeEvent(input$run_DiffcircaPipeline, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running DiffCircaPipeline...", value = 0.5, {
-      tryCatch(run_single_method("DiffcircaPipeline", data, rv, input),
+      tryCatch(run_single_method("DiffcircaPipeline", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("DiffCircaPipeline failed:", e$message), type = "error", duration = 5))
     })
   })
   DiffcircaPipeline_res <- reactive({
-    req(rv$results$DiffcircaPipeline)
-    rv$results$DiffcircaPipeline
+    req(rv$individual_results$DiffcircaPipeline)
   })
   
   #获取DiffcircaPipeline结果
@@ -3570,16 +3668,15 @@ server <- function(input, output, session) {
   
   ################----调用compareRhythms-----
   observeEvent(input$run_compareRhythms, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running compareRhythms...", value = 0.5, {
-      tryCatch(run_single_method("compareRhythms", data, rv, input),
+      tryCatch(run_single_method("compareRhythms", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("compareRhythms failed:", e$message), type = "error", duration = 5))
     })
   })
   compareRhythms_res <- reactive({
-    req(rv$results$compareRhythms)
-    rv$results$compareRhythms
+    req(rv$individual_results$compareRhythms)
   })
   
   # 表1: 输出结果
@@ -3808,16 +3905,15 @@ server <- function(input, output, session) {
   
   ################----调用dryR-----
   observeEvent(input$run_dryR, {
-    req(uploaded_data())
+    req(require_idle_batch(), uploaded_data(), require_analysis_period())
     data <- as.data.frame(uploaded_data())
     withProgress(message = "Running dryR...", value = 0.5, {
-      tryCatch(run_single_method("dryR", data, rv, input),
+      tryCatch(run_single_method("dryR", data, rv, input, individual = TRUE, on_result = function(method, result) record_analysis_result(input$Period)),
                error = function(e) showNotification(paste("dryR failed:", e$message), type = "error", duration = 5))
     })
   })
   dryR_res <- reactive({
-    req(rv$results$dryR)
-    rv$results$dryR
+    req(rv$individual_results$dryR)
   })
   
   # 表1: 输出结果
@@ -4127,7 +4223,7 @@ server <- function(input, output, session) {
     })
   })
   
-  # 确保各方法结果输出在 tab 隐藏时也能随 rv$results 更新，避免批量运行后切换 tab 不显示结果
+  # 确保各方法的单独运行结果在 tab 隐藏时也能更新
   outputOptions(output, "dodr_result", suspendWhenHidden = FALSE)
   outputOptions(output, "limorhyde_result", suspendWhenHidden = FALSE)
   outputOptions(output, "circacompare_result", suspendWhenHidden = FALSE)

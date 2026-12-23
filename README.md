@@ -8,6 +8,12 @@ DiffRhyShiny has been deployed to the shinyapps.io platform at <https://omicsai.
 
 > **Note:** The online version is best suited for datasets with up to a few hundred genes due to the computational resource limits of the free shinyapps.io hosting plan. For larger datasets, please deploy the app locally (see [2. Local Usage](#2local-usage)) or run it via Docker (see [3. Docker Usage](#3docker-usage)).
 
+### Saving and reopening a combined analysis
+
+**Run Multiple Methods** automatically requests a browser download when the batch finishes or stops with completed results. The `.diffrhy.json` file contains the expression data, period, completed method tables and classifications, and any combined p-values already calculated. Use **Download Combined Analysis** at any time after results appear to save the current state, including if the automatic download is blocked. Confirm the file is downloaded before leaving the session; results that were never downloaded may be lost on disconnect.
+
+To reopen the file, go to **Data Upload → Load Saved Analysis**, choose the `.diffrhy.json` file (up to 50 MB) and click **Load Saved Analysis**. This replaces the current data and results. It restores the method tables and lets you redraw plots in **Summary** without re-uploading the original CSV or rerunning methods. Individual CSV exports are still available from **Run Status**. Keep the combined file private if it includes sensitive expression data.
+
 ## 2.Local Usage
 
 ### Step 1: Install R and RStudio
@@ -31,6 +37,7 @@ install.packages("shinycssloaders")
 install.packages("shinyWidgets")
 install.packages("fresh") 
 install.packages("plotly")
+install.packages(c("jsonlite", "later"))
 
 
 BiocManager::install(c("SummarizedExperiment", "DESeq2", "edgeR", "limma", "rain")) # Packages needed
@@ -65,7 +72,7 @@ install.packages("nloptr")
 install.packages("ggplot2")
 ```
 
-The app loads interface packages at startup. It loads each analysis method and its installed packages on first use in the current R process. The first run of a method may take longer than subsequent runs. **Run Selected Methods** runs the selected methods sequentially and uses the same on-demand loading as the individual method buttons.
+The app loads interface packages at startup. It loads each analysis method and its installed packages on first use in the current R process. The first run of a method may take longer than subsequent runs. **Run Multiple Methods** runs the selected methods sequentially and uses the same on-demand loading as the individual method buttons.
 
 ### Step 3: Download the Repository
 

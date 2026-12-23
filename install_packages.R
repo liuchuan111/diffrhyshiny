@@ -89,7 +89,9 @@ cran_pkgs <- c(
   "foreach",
   "magrittr",
   "nloptr",
-  "ggplot2"
+  "ggplot2",
+  "jsonlite",
+  "later"
 )
 install_if_missing(cran_pkgs)
 

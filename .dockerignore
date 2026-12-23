@@ -16,6 +16,7 @@ rsconnect/
 
 # Documentation and orchestration not needed at runtime
 README.md
+tests/
 docker-compose.yml
 
 # Archives

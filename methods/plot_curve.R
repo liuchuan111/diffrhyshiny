@@ -1,7 +1,7 @@
 
 #shiny/plot_curve.R
 
-run_curve <- function(selected_gene, input_data) {
+run_curve <- function(selected_gene, input_data, period = 24) {
   `%>%` <- magrittr::`%>%`
 
   #数据输入后，第一列就是基因名
@@ -38,7 +38,7 @@ run_curve <- function(selected_gene, input_data) {
  
 #circacompre计算参数
 out <- circacompare::circacompare(x = gene_long, col_time = "time", col_group = "group",col_outcome = "expression",
-                    period = 24, alpha_threshold = 1) 
+                    period = period, alpha_threshold = 1)
 # 修改图形
 plot_curve <- out[[1]]
 

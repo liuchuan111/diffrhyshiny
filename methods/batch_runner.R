@@ -4,6 +4,36 @@
 method_loader_state <- new.env(parent = emptyenv())
 method_script_dir <- normalizePath("methods", mustWork = TRUE)
 
+batch_method_labels <- c(dryR = "dryR", compareRhythms = "compareRhythms",
+                         DiffcircaPipeline = "DiffCircaPipeline", diffcircadian = "diffCircadian",
+                         LimoRhyde = "LimoRhyde", DODR = "DODR", circacompare = "CircaCompare")
+
+batch_method_status <- function(method, batch, has_result) {
+  status <- batch[[method]]$status
+  if (identical(status, "failed")) {
+    return(if (has_result) "Failed (previous result available)" else "Failed")
+  }
+  if (identical(status, "running")) return("Running")
+  if (identical(status, "queued")) return("Queued")
+  if (identical(status, "skipped")) {
+    return(if (has_result) "Skipped (previous result available)" else "Skipped")
+  }
+  if (has_result) "✓ Completed" else "✗ Not run"
+}
+
+batch_outcome_summary <- function(batch) {
+  if (!length(batch)) return("")
+  states <- vapply(batch, function(entry) entry$status, character(1))
+  text <- sprintf("%d of %d selected methods succeeded.", sum(states == "completed"), length(states))
+  for (status in c("failed", "skipped", "running", "queued")) {
+    methods <- batch_method_labels[names(states)[states == status]]
+    if (length(methods)) {
+      text <- paste0(text, " ", tools::toTitleCase(status), ": ", paste(methods, collapse = ", "), ".")
+    }
+  }
+  text
+}
+
 method_loader_specs <- list(
   DODR = list(
     packages = "DODR",
@@ -131,8 +161,8 @@ transform_category <- function(result) {
   result
 }
 
-# 运行单个方法（使用各方法当前的默认参数），并将结果写入 rv
-run_single_method <- function(method, data, rv, input) {
+# 使用当前设置运行方法，将结果写入汇总和对应的单方法页面
+run_single_method <- function(method, data, rv, input, individual = FALSE, on_result = NULL) {
   run_method <- load_method_bundle(method)
   if (method == "DODR") {
     res <- run_method(input_data = data, period = input$Period, method = input$dodr_method)
@@ -180,5 +210,9 @@ run_single_method <- function(method, data, rv, input) {
     rv$results$dryR <- res
     rv$run_status$dryR <- TRUE
   }
+  if (individual) {
+    rv$individual_results[[method]] <- rv$results[[method]]
+  }
+  if (is.function(on_result)) on_result(method, rv$results[[method]])
   invisible(NULL)
 }
