@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: diffrhyshiny:v1.0.0
+    image: diffrhyshiny:v1.0.1
     container_name: diffrhyshiny
     ports:
       - "8989:3838"

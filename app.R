@@ -502,7 +502,7 @@ ui <- tagList(
                         tags$strong("liuchuan@cqupt.edu.cn")
                       ),
                       hr(style = "width: 100px; margin: 15px auto; border-color: #dee2e6;"),
-                      p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0", 
+                      p("© 2026 Differential Rhythmicity Analysis Platform | Version 1.0.1",
                         style = "margin-top: 10px; font-size: 16px; color: #adb5bd;")
                     )
                   )

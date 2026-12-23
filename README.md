@@ -105,7 +105,7 @@ Navigate to the project folder and use one of these methods to start the app:
 
 ## 3.Docker Usage
 
-A pre-built Docker image is provided as a compressed archive (`diffrhyshiny_v1.0.0.tar.gz`) attached to the [GitHub Releases](https://github.com/liuchuan111/diffrhyshiny/releases) page of this repository. Using Docker avoids the need to manually install R and all the required packages.
+The pre-built Docker image can be distributed as `diffrhyshiny_v1.0.1.tar.gz`. Using Docker avoids the need to manually install R and the required packages.
 
 ### Step 1: Install Docker
 
@@ -113,12 +113,12 @@ Please visit <https://docs.docker.com/get-docker/> to install Docker on your sys
 
 ### Step 2: Download the Image Archive
 
-Download `diffrhyshiny_v1.0.0.tar.gz` from the [Releases](https://github.com/liuchuan111/diffrhyshiny/releases) page.
+Use the `diffrhyshiny_v1.0.1.tar.gz` archive if you have it. To build the same image tag from this checkout, run `docker build -t diffrhyshiny:v1.0.1 .` from the repository root and continue to Step 4.
 
 ### Step 3: Load the Image
 
 ```bash
-docker load < diffrhyshiny_v1.0.0.tar.gz
+docker load -i diffrhyshiny_v1.0.1.tar.gz
 ```
 
 After loading, verify the image is available:
@@ -130,7 +130,7 @@ docker images diffrhyshiny
 ### Step 4: Run the Container
 
 ```bash
-docker run -d --name diffrhyshiny -p 3838:3838 diffrhyshiny:v1.0.0
+docker run -d --name diffrhyshiny -p 3838:3838 diffrhyshiny:v1.0.1
 ```
 
 * `-p 3838:3838` maps the container's port to your local machine. Change the first number (e.g. `-p 8989:3838`) if port `3838` is already in use.
